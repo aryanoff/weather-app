@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Weather } from '../../services/weather';
+import { SoundService } from '../../services/sound';
 
 interface BurstRay {
   angle: number;
@@ -103,6 +104,7 @@ let starSeq = 0;
 export class FavoriteStar {
   private readonly weather = inject(Weather);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sound = inject(SoundService);
 
   readonly starred = input(false);
   /** Real count to display in pill mode (omitted in compact icon mode) */
@@ -202,6 +204,7 @@ export class FavoriteStar {
 
   onClick(event: MouseEvent): void {
     event.stopPropagation();
+    this.sound.click('star');
     this.toggled.emit();
   }
 

@@ -139,6 +139,7 @@ export interface WeatherPreferences {
   animations?: boolean;
   reducedMotion?: boolean;
   notifications?: boolean;
+  uiSounds?: boolean;
 }
 
 export interface GeocodingResult {

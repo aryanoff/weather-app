@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   LucideChevronDown,
   LucideChevronUp,
@@ -9,6 +9,7 @@ import {
 import { Location } from '../../services/location';
 import { Weather } from '../../services/weather';
 import { SavedCities } from '../../services/saved-cities';
+import { SoundService } from '../../services/sound';
 import { WeatherLocation } from '../../models/weather.models';
 import { formatLocalTime, formatTemperature, getWeatherCondition } from '../../utils/weather.utils';
 import { FavoriteStar } from '../favorite-star/favorite-star';
@@ -34,7 +35,9 @@ export class OtherCities {
   readonly cities = inject(SavedCities);
   readonly location = inject(Location);
   readonly weather = inject(Weather);
+  private readonly sound = inject(SoundService);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly now = signal(new Date());
@@ -62,7 +65,49 @@ export class OtherCities {
     });
   }
 
+  isSelected(cityLocation: WeatherLocation): boolean {
+    const selected = this.location.selectedLocation();
+    return (
+      selected.latitude === cityLocation.latitude &&
+      selected.longitude === cityLocation.longitude &&
+      selected.name === cityLocation.name
+    );
+  }
+
+  async selectCity(cityLocation: WeatherLocation): Promise<void> {
+    this.location.selectLocation(cityLocation);
+    const reduce =
+      !this.weather.animations() ||
+      this.weather.reducedMotion() ||
+      (typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+
+    const url = (this.router.url.split('?')[0].split('#')[0] || '/').replace(/\/+$/, '') || '/';
+    if (url !== '/') {
+      await this.router.navigate(['/']);
+    }
+
+    if (typeof window !== 'undefined') {
+      const scrollToCard = () => {
+        const hero = document.querySelector('#forecast');
+        if (hero && typeof hero.scrollIntoView === 'function') {
+          hero.scrollIntoView({ behavior, block: 'start' });
+        } else if (typeof window.scrollTo === 'function') {
+          window.scrollTo({ top: 0, behavior });
+        }
+      };
+      if (url !== '/' && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(scrollToCard);
+      } else {
+        scrollToCard();
+      }
+    }
+  }
+
   togglePin(location: WeatherLocation): void {
+    this.sound.click('pin');
     const key = this.cities.key(location);
     const shouldAnimate =
       this.weather.animations() &&

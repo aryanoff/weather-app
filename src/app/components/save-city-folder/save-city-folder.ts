@@ -13,6 +13,7 @@ import { CityDrag } from '../../services/city-drag';
 import { Location } from '../../services/location';
 import { SavedCities } from '../../services/saved-cities';
 import { Weather } from '../../services/weather';
+import { SoundService } from '../../services/sound';
 import { WeatherLocation } from '../../models/weather.models';
 
 interface BurstRay {
@@ -127,6 +128,7 @@ export class SaveCityFolder {
   readonly location = inject(Location);
   readonly weather = inject(Weather);
   readonly drag = inject(CityDrag);
+  private readonly sound = inject(SoundService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly svgRef = viewChild<ElementRef<SVGSVGElement>>('svgEl');
 
@@ -311,6 +313,7 @@ export class SaveCityFolder {
   }
 
   private saveCity(city: WeatherLocation, hasOrigin: boolean, ox: number, oy: number): void {
+    this.sound.click('save');
     this.cities.add(city);
     this.feedback.set(`Saved ${city.name} to your cities!`);
     this.triggerCelebrate(hasOrigin, ox, oy);

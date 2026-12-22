@@ -7,6 +7,7 @@ import { catchError, debounceTime, distinctUntilChanged, filter, map, of, share,
 import { WeatherLocation } from '../../models/weather.models';
 import { Location } from '../../services/location';
 import { CityDrag } from '../../services/city-drag';
+import { SoundService } from '../../services/sound';
 import { MiniMap } from '../mini-map/mini-map';
 
 interface SearchResult {
@@ -25,6 +26,7 @@ interface SearchResult {
 export class LiveSearch {
   private readonly locations = inject(Location);
   private readonly cityDrag = inject(CityDrag);
+  private readonly sound = inject(SoundService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchBox = viewChild<ElementRef<HTMLFormElement>>('searchBox');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -130,6 +132,7 @@ export class LiveSearch {
   }
 
   selectCity(city: WeatherLocation): void {
+    this.sound.click('search');
     this.locations.selectLocation(city);
     this.searchControl.setValue('');
     this.suggestions.set([]);

@@ -98,6 +98,7 @@ export class Weather {
   readonly animations = computed(() => this.preferences().animations ?? true);
   readonly reducedMotion = computed(() => this.preferences().reducedMotion ?? false);
   readonly notifications = computed(() => this.preferences().notifications ?? true);
+  readonly uiSounds = computed(() => this.preferences().uiSounds ?? true);
 
   readonly hourlyForecast = computed<HourlyForecast[]>(() => {
     const hourly = this.hourlyWeather();
@@ -455,6 +456,7 @@ export class Weather {
           ...(typeof value.notifications === 'boolean'
             ? { notifications: value.notifications }
             : {}),
+          ...(typeof value.uiSounds === 'boolean' ? { uiSounds: value.uiSounds } : {}),
         };
       }
     } catch {

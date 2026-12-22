@@ -12,9 +12,22 @@
     }
     <router-outlet />
     <footer class="attribution">
-      Weather data by
-      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Model-based
-      forecasts
+      <span>
+        Weather data by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Model-based
+        forecasts
+      </span>
+      @if (!isNative) {
+        <a
+          class="apk-pill"
+          href="/downloads/weather-now-v1.0.apk"
+          download="WeatherNow-v1.0.apk"
+          aria-label="Download Weather Now Android APK version 1.0"
+        >
+          <svg lucideDownload aria-hidden="true"></svg>
+          <span>Download Android App (APK · 15.4 MB)</span>
+        </a>
+      }
     </footer>
   </main>
 </div>

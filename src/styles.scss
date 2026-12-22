@@ -52,16 +52,26 @@ html {
 body {
   font-family: 'Inter', system-ui, sans-serif;
   background-color: var(--background);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 18% 0%, rgba(93, 99, 255, 0.09), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(83, 201, 238, 0.08), transparent 60%);
-  background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
   transition: background-color 0.3s ease, color 0.3s ease;
+  position: relative;
 }
 
-body.dark-theme {
+/* Fixed GPU-composited gradient backdrop avoids Android WebView background-attachment: fixed repaints */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 18% 0%, rgba(93, 99, 255, 0.09), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(83, 201, 238, 0.08), transparent 60%);
+  transform: translateZ(0);
+}
+
+body.dark-theme::before {
   background-image:
     radial-gradient(ellipse 70% 45% at 18% 0%, rgba(93, 99, 255, 0.14), transparent 65%),
     radial-gradient(ellipse 50% 40% at 92% 10%, rgba(83, 201, 238, 0.08), transparent 60%);

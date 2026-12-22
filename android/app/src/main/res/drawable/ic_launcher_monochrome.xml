@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <group
+        android:translateX="512"
+        android:translateY="514"
+        android:scaleX="0.71"
+        android:scaleY="0.71">
+        <group
+            android:translateX="-512"
+            android:translateY="-522">
+
+            <!-- Sun peeking top-right with balanced rays -->
+            <group android:translateX="628" android:translateY="368">
+                <path android:fillColor="#FF000000" android:pathData="M0,-196 C28,-154 29,-131 0,-121 C-29,-131 -28,-154 0,-196Z" />
+                <group android:rotation="45">
+                    <path android:fillColor="#FF000000" android:pathData="M0,-196 C28,-154 29,-131 0,-121 C-29,-131 -28,-154 0,-196Z" />
+                </group>
+                <group android:rotation="90">
+                    <path android:fillColor="#FF000000" android:pathData="M0,-196 C28,-154 29,-131 0,-121 C-29,-131 -28,-154 0,-196Z" />
+                </group>
+                <group android:rotation="315">
+                    <path android:fillColor="#FF000000" android:pathData="M0,-196 C28,-154 29,-131 0,-121 C-29,-131 -28,-154 0,-196Z" />
+                </group>
+                <path android:fillColor="#FF000000" android:pathData="M-108,0 A108,108 0 1,0 108,0 A108,108 0 1,0 -108,0Z" />
+            </group>
+
+            <!-- Geometric cloud with carved center raindrop notch (evenOdd hole) -->
+            <path
+                android:fillColor="#FF000000"
+                android:fillType="evenOdd"
+                android:pathData="M352,698 L656,698 C734,698 790,644 790,572 C790,502 736,446 666,442 C646,372 586,318 506,312 C420,306 350,356 326,436 C260,448 214,504 214,572 C214,644 270,698 352,698Z M512,518 C570,612 616,664 616,718 C616,774 570,818 512,818 C454,818 408,774 408,718 C408,664 454,612 512,518Z" />
+
+            <!-- 3 Staggered raindrops -->
+            <path android:fillColor="#FF000000" android:pathData="M342,730 C376,786 390,814 390,840 C390,868 368,890 342,890 C316,890 294,868 294,840 C294,814 308,786 342,730Z" />
+            <path android:fillColor="#FF000000" android:pathData="M512,562 C556,636 586,678 586,720 C586,762 553,795 512,795 C471,795 438,762 438,720 C438,678 468,636 512,562Z" />
+            <path android:fillColor="#FF000000" android:pathData="M682,730 C716,786 730,814 730,840 C730,868 708,890 682,890 C656,890 634,868 634,840 C634,814 648,786 682,730Z" />
+
+        </group>
+    </group>
+</vector>

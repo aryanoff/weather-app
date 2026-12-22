@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Weather } from '../../services/weather';
 import { Theme, ThemeMode } from '../../services/theme';
 import { Location } from '../../services/location';
+import { NativeNotifications } from '../../services/native-notifications';
 import { SavedCities } from '../../services/saved-cities';
 import { DEFAULT_LOCATION } from '../../constants/weather-api';
 import { TemperatureUnit, WindUnit } from '../../models/weather.models';
@@ -18,6 +19,7 @@ export class SettingsPage {
   readonly weather = inject(Weather);
   readonly theme = inject(Theme);
   readonly location = inject(Location);
+  readonly nativeNotifs = inject(NativeNotifications);
   readonly saved = inject(SavedCities);
   readonly confirmation = signal('');
 
@@ -101,6 +103,16 @@ export class SettingsPage {
   }
   setRefresh(value: string): void {
     this.weather.setPreference('refreshInterval', Number(value));
+  }
+  async toggleNotifications(checked: boolean): Promise<void> {
+    if (checked) {
+      await this.nativeNotifs.requestPermissionAndEnable();
+    } else {
+      await this.nativeNotifs.disableNotifications();
+    }
+  }
+  async sendSampleAlert(): Promise<void> {
+    await this.nativeNotifs.sendTestNotification();
   }
   clear(): void {
     this.weather.clearCache();

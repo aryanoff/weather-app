@@ -1,4 +1,5 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { Weather } from '../../services/weather';
 import { BrandLogo } from '../brand-logo/brand-logo';
 
@@ -35,6 +36,10 @@ import { BrandLogo } from '../brand-logo/brand-logo';
         var(--background);
       backdrop-filter: blur(20px);
       transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :host-context(body.native-platform) .splash {
+      backdrop-filter: none;
+      transition: opacity 0.18s ease-out;
     }
     .splash.hiding { opacity: 0; transform: scale(1.04); pointer-events: none; }
     .splash-inner { display: grid; justify-items: center; gap: 10px; text-align: center; }
@@ -98,6 +103,7 @@ export class AppLoader {
   readonly visible = signal(true);
   readonly hiding = signal(false);
 
+  private readonly isNative = Capacitor.isNativePlatform();
   private readonly minTimer: ReturnType<typeof setTimeout>;
   private readonly maxTimer: ReturnType<typeof setTimeout>;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
@@ -105,17 +111,22 @@ export class AppLoader {
   private dismissed = false;
 
   constructor() {
+    // Native Android already displays Theme.SplashScreen, so hand off directly to dashboard.
+    const minDelay = this.isNative ? 0 : 750;
+    const maxDelay = this.isNative ? 520 : 1750;
+    const fadeMs = this.isNative ? 180 : 450;
+
     this.minTimer = setTimeout(() => {
       this.minElapsed = true;
-      if (!this.weather.isLoading()) this.dismiss();
-    }, 750);
+      if (!this.weather.isLoading() || this.weather.response()) this.dismiss(fadeMs);
+    }, minDelay);
 
     // Never trap users on slow or offline networks.
-    this.maxTimer = setTimeout(() => this.dismiss(), 1750);
+    this.maxTimer = setTimeout(() => this.dismiss(fadeMs), maxDelay);
 
     effect(() => {
-      if (!this.weather.isLoading() && this.minElapsed) {
-        this.dismiss();
+      if ((!this.weather.isLoading() || this.weather.response()) && this.minElapsed) {
+        this.dismiss(fadeMs);
       }
     });
 
@@ -126,13 +137,13 @@ export class AppLoader {
     });
   }
 
-  private dismiss(): void {
+  private dismiss(fadeMs = 450): void {
     if (this.dismissed) return;
     this.dismissed = true;
     this.hiding.set(true);
     this.hideTimer = setTimeout(() => {
       this.visible.set(false);
       this.hideTimer = null;
-    }, 450);
+    }, fadeMs);
   }
 }

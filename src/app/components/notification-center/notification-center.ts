@@ -19,6 +19,7 @@ import {
 } from '@lucide/angular';
 import { AirQuality } from '../../services/air-quality';
 import { Location } from '../../services/location';
+import { SoundService } from '../../services/sound';
 import { Weather } from '../../services/weather';
 import {
   formatNumber,
@@ -168,6 +169,7 @@ export class NotificationCenter {
   private readonly air = inject(AirQuality);
   private readonly locations = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly sound = inject(SoundService);
 
   readonly isOpen = signal(false);
   readonly readKeys = signal<Set<string>>(loadReadKeys());
@@ -344,6 +346,7 @@ export class NotificationCenter {
   }
 
   toggleAllRead(): void {
+    this.sound.click('read');
     const items = this.alerts();
     if (!items.length) {
       // Serene playful spring bump even when all caught up

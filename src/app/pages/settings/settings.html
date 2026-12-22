@@ -109,9 +109,32 @@
       <input
         type="checkbox"
         [checked]="weather.notifications()"
-        (change)="weather.setPreference('notifications', $any($event.target).checked)"
+        (change)="toggleNotifications($any($event.target).checked)"
       />
     </label>
+    @if (nativeNotifs.isNative) {
+      <label>
+        <span>Touch sounds (Android)</span>
+        <input
+          type="checkbox"
+          [checked]="weather.uiSounds()"
+          (change)="weather.setPreference('uiSounds', $any($event.target).checked)"
+        />
+      </label>
+      <p>
+        Android notifications: <strong>{{ nativeNotifs.permission() }}</strong>
+        @if (nativeNotifs.scheduledCount() > 0) {
+          · {{ nativeNotifs.scheduledCount() }} local alerts scheduled
+        }
+        · Uses shared Weather Now chime across 6 OS channels (local model-based schedules only; no live closed-app severe push without a backend).
+      </p>
+      <div class="setting-actions">
+        <button type="button" (click)="sendSampleAlert()">Send sample notification</button>
+      </div>
+      @if (nativeNotifs.statusMessage()) {
+        <p role="status">{{ nativeNotifs.statusMessage() }}</p>
+      }
+    }
     <div class="setting-actions">
       <button type="button" (click)="clear()">Clear cached weather</button>
       <button type="button" (click)="reset()">Reset preferences</button>
@@ -120,4 +143,23 @@
       <p role="status">{{ confirmation() }}</p>
     }
   </div>
+
+  @if (!nativeNotifs.isNative) {
+    <div class="setting-card">
+      <h2>Android App</h2>
+      <p>
+        Install Weather Now directly on Android 8+ phones and tablets (preview APK v1.0 · 15.4 MB).
+        Allow “Install unknown apps” when prompted.
+      </p>
+      <div class="setting-actions">
+        <a
+          class="apk-download-btn"
+          href="/downloads/weather-now-v1.0.apk"
+          download="WeatherNow-v1.0.apk"
+        >
+          Download Android APK (v1.0)
+        </a>
+      </div>
+    </div>
+  }
 </section>

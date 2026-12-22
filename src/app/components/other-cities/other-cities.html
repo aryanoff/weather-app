@@ -39,6 +39,7 @@
         [attr.data-city-key]="cityKey"
         [class.favorite]="city.favorite"
         [class.is-pinned]="city.pinned"
+        [class.is-selected]="isSelected(city.location)"
         [class.pin-pop]="justPinnedKey() === cityKey"
         [class.is-dragging]="draggingIndex() === i"
         [class.drop-before]="dropTargetIndex() === i && draggingIndex() !== null && draggingIndex()! > i"
@@ -51,12 +52,16 @@
         <button
           type="button"
           class="city-main"
-          (click)="location.selectLocation(city.location)"
+          [attr.aria-current]="isSelected(city.location) ? 'true' : null"
+          (click)="selectCity(city.location)"
           [attr.aria-label]="'View weather for ' + city.location.name"
         >
           <div class="city-copy">
             <div class="city-name-row">
               <strong>{{ city.location.name }}</strong>
+              @if (isSelected(city.location)) {
+                <span class="active-badge">Active</span>
+              }
               @if (city.pinned) {
                 <span class="pinned-badge">Pinned</span>
               }

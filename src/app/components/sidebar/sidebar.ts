@@ -5,6 +5,7 @@ import {
   LucideArrowUpRight,
   LucideCalendarDays,
   LucideChartColumn,
+  LucideDownload,
   LucideLayoutDashboard,
   LucideMapPin,
   LucideMoreHorizontal,
@@ -12,6 +13,7 @@ import {
   LucideWind,
   LucideX,
 } from '@lucide/angular';
+import { Capacitor } from '@capacitor/core';
 import { filter } from 'rxjs';
 import { BrandLogo } from '../brand-logo/brand-logo';
 
@@ -34,6 +36,7 @@ export interface NavItem {
     LucideArrowUpRight,
     LucideCalendarDays,
     LucideChartColumn,
+    LucideDownload,
     LucideLayoutDashboard,
     LucideMapPin,
     LucideMoreHorizontal,
@@ -46,6 +49,7 @@ export interface NavItem {
 })
 export class Sidebar {
   private readonly router = inject(Router);
+  readonly isNative = Capacitor.isNativePlatform();
 
   // Desktop vertical rail — all 6 routes
   readonly navItems: NavItem[] = [

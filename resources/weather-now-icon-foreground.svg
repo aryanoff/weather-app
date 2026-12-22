@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Sun gradients (exact Weather Now BrandLogo DNA) -->
+    <radialGradient id="wnSunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD54F" stop-opacity="0.58"/>
+      <stop offset="56%" stop-color="#FF9800" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#FF9800" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wnSunBody" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFF7C2"/>
+      <stop offset="38%" stop-color="#FFD23F"/>
+      <stop offset="80%" stop-color="#FF9800"/>
+      <stop offset="100%" stop-color="#F57C00"/>
+    </radialGradient>
+    <linearGradient id="wnRayGrad" x1="0" y1="-196" x2="0" y2="-122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6BD"/>
+      <stop offset="48%" stop-color="#FFC107"/>
+      <stop offset="100%" stop-color="#FF8F00"/>
+    </linearGradient>
+
+    <!-- Cloud geometric overlap gradients (uploaded silhouette fused with BrandLogo palette) -->
+    <linearGradient id="wnCloudMain" x1="18%" y1="12%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#5BB8FF"/>
+      <stop offset="46%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="wnCloudLeft" x1="12%" y1="18%" x2="90%" y2="92%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="52%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="wnCloudRight" x1="10%" y1="14%" x2="92%" y2="90%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="44%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="wnCloudDeepOverlap" x1="18%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#1E1B5E"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="wnCloudSunOverlap" x1="18%" y1="15%" x2="82%" y2="85%">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="52%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="wnCloudBaseRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="wnGlossArc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="60%" stop-color="#E0F2FE" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Orbital ring (exact BrandLogo magenta → sky → indigo sweep) -->
+    <linearGradient id="wnRingGrad" x1="6%" y1="68%" x2="95%" y2="24%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="32%" stop-color="#E879F9"/>
+      <stop offset="62%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+
+    <!-- Raindrops (exact BrandLogo cyan → blue → violet + uploaded icon inner shadow) -->
+    <linearGradient id="wnDropMain" x1="22%" y1="4%" x2="78%" y2="100%">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="36%" stop-color="#38BDF8"/>
+      <stop offset="70%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="wnDropShadowSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.56"/>
+      <stop offset="100%" stop-color="#5B21B6" stop-opacity="0.68"/>
+    </linearGradient>
+
+    <filter id="wnEmblemShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#242E7A" flood-opacity="0.24"/>
+    </filter>
+
+    <!-- Crisp geometric cloud contour (flat base + generous rounded lobes echoing uploaded icon) -->
+    <clipPath id="wnClipCloudFull">
+      <path d="M 352 698 L 656 698 C 734 698, 790 644, 790 572 C 790 502, 736 446, 666 442 C 646 372, 586 318, 506 312 C 420 306, 350 356, 326 436 C 260 448, 214 504, 214 572 C 214 644, 270 698, 352 698 Z"/>
+    </clipPath>
+    <clipPath id="wnClipCenterDome">
+      <circle cx="472" cy="482" r="174"/>
+    </clipPath>
+    <clipPath id="wnClipSunDisc">
+      <circle cx="628" cy="368" r="118"/>
+    </clipPath>
+    <clipPath id="wnClipCenterDrop">
+      <path d="M 512 562 C 556 636, 586 678, 586 720 C 586 762, 553 795, 512 795 C 471 795, 438 762, 438 720 C 438 678, 468 636, 512 562 Z"/>
+    </clipPath>
+
+    <!-- Iconic carved notch in cloud bottom for crisp gap around center drop -->
+    <mask id="wnCloudNotchMask">
+      <rect x="0" y="0" width="1024" height="1024" fill="white"/>
+      <path d="M 512 518 C 570 612, 616 664, 616 718 C 616 774, 570 818, 512 818 C 454 818, 408 774, 408 718 C 408 664, 454 612, 512 518 Z" fill="black"/>
+    </mask>
+    <!-- Subtle halo notch on the front ring where the center drop rises in front -->
+    <mask id="wnRingGapMask">
+      <rect x="0" y="0" width="1024" height="1024" fill="white"/>
+      <path d="M 512 532 C 566 620, 610 668, 610 720 C 610 772, 566 814, 512 814 C 458 814, 414 772, 414 720 C 414 668, 458 620, 512 532 Z" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Scaled to 0.72 centered at (512, 512) so 100% of rays, ring tips & drops fit inside Android 66dp safe zone -->
+  <g transform="translate(512 514) scale(0.71) translate(-512 -522)" filter="url(#wnEmblemShadow)">
+
+    <!-- 1. Back half of sweeping orbital ring -->
+    <g transform="rotate(-11 512 516)">
+      <path
+        d="M 164 532 C 154 446, 356 336, 718 378 C 824 390, 868 428, 850 472"
+        stroke="url(#wnRingGrad)"
+        stroke-width="22"
+        stroke-linecap="round"
+        opacity="0.48"
+        fill="none"
+      />
+    </g>
+
+    <!-- 2. Radiant Sun with 8 juicy symmetrical teardrop rays -->
+    <g transform="translate(628 368)">
+      <circle cx="0" cy="0" r="224" fill="url(#wnSunHalo)"/>
+      <g>
+        <g transform="rotate(0)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(45)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(90)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(135)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(180)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(225)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(270)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+        <g transform="rotate(315)"><path d="M 0 -196 C 28 -154, 29 -131, 0 -121 C -29 -131, -28 -154, 0 -196 Z" fill="url(#wnRayGrad)"/></g>
+      </g>
+      <circle cx="0" cy="0" r="118" fill="url(#wnSunBody)"/>
+      <path d="M -78 -36 C -60 -86, -12 -102, 38 -88" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.62" fill="none"/>
+    </g>
+
+    <!-- 3. Signature overlapping geometric cloud (masked for clean center raindrop notch) -->
+    <g mask="url(#wnCloudNotchMask)">
+      <g clip-path="url(#wnClipCloudFull)">
+        <!-- Base cloud body -->
+        <rect x="200" y="295" width="610" height="420" fill="url(#wnCloudMain)"/>
+        <!-- Left lobe -->
+        <circle cx="352" cy="568" r="138" fill="url(#wnCloudLeft)"/>
+        <!-- Central tall dome -->
+        <circle cx="472" cy="482" r="174" fill="url(#wnCloudMain)" opacity="0.96"/>
+        <!-- Right cyan→violet lobe -->
+        <circle cx="652" cy="570" r="142" fill="url(#wnCloudRight)" opacity="0.95"/>
+
+        <!-- Iconic deep navy/indigo overlap lens (left lobe ∩ center dome) -->
+        <g clip-path="url(#wnClipCenterDome)">
+          <circle cx="352" cy="568" r="138" fill="url(#wnCloudDeepOverlap)" opacity="0.52"/>
+        </g>
+
+        <!-- Smooth lower ribbon sweep across cloud bottom (uploaded icon DNA!) -->
+        <path
+          d="M 206 530 C 296 490, 404 516, 502 602 C 594 680, 704 686, 800 604 L 806 720 L 200 720 Z"
+          fill="url(#wnCloudBaseRibbon)"
+          opacity="0.44"
+        />
+
+        <!-- Smooth luminous cyan overlap lens where the SUN intersects the cloud -->
+        <g clip-path="url(#wnClipSunDisc)">
+          <circle cx="578" cy="422" r="142" fill="url(#wnCloudSunOverlap)" opacity="0.86"/>
+        </g>
+
+        <!-- Glossy glass lobe highlights (BrandLogo DNA) -->
+        <ellipse cx="458" cy="398" rx="108" ry="56" fill="url(#wnGlossArc)"/>
+        <ellipse cx="300" cy="512" rx="62" ry="34" transform="rotate(-24 300 512)" fill="url(#wnGlossArc)" opacity="0.72"/>
+        <path d="M 380 398 C 414 344, 482 328, 538 352" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.62" fill="none"/>
+      </g>
+    </g>
+
+    <!-- 4. Front sweeping orbital ring (masked cleanly around center drop notch!) -->
+    <g mask="url(#wnRingGapMask)">
+      <g transform="rotate(-11 512 516)">
+        <path
+          d="M 850 472 C 818 552, 622 590, 396 604 C 234 614, 172 580, 164 532"
+          stroke="url(#wnRingGrad)"
+          stroke-width="25"
+          stroke-linecap="round"
+          fill="none"
+        />
+        <path
+          d="M 608 584 C 468 598, 286 610, 212 582"
+          stroke="#FFFFFF"
+          stroke-width="10"
+          stroke-linecap="round"
+          opacity="0.82"
+          fill="none"
+        />
+      </g>
+    </g>
+
+    <!-- 5. 3 crisp staggered raindrops (center notched hero + 2 flanking BrandLogo drops) -->
+    <!-- Left drop -->
+    <g transform="translate(342 784)">
+      <path d="M 0 -54 C 34 2, 48 30, 48 56 C 48 84, 26 106, 0 106 C -26 106, -48 84, -48 56 C -48 30, -34 2, 0 -54 Z" fill="url(#wnDropMain)"/>
+      <path d="M -17 18 C -27 40, -25 65, -11 79" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.8" fill="none"/>
+    </g>
+
+    <!-- Center hero cutout drop with uploaded icon's geometric crescent shadow -->
+    <g>
+      <path
+        d="M 512 562 C 556 636, 586 678, 586 720 C 586 762, 553 795, 512 795 C 471 795, 438 762, 438 720 C 438 678, 468 636, 512 562 Z"
+        fill="url(#wnDropMain)"
+      />
+      <g clip-path="url(#wnClipCenterDrop)">
+        <path
+          d="M 480 584 C 458 680, 492 758, 584 768 L 584 816 L 420 816 L 420 572 Z"
+          fill="url(#wnDropShadowSide)"
+          opacity="0.52"
+        />
+      </g>
+      <path d="M 480 662 C 466 692, 468 728, 488 750" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.86" fill="none"/>
+    </g>
+
+    <!-- Right drop -->
+    <g transform="translate(682 784)">
+      <path d="M 0 -54 C 34 2, 48 30, 48 56 C 48 84, 26 106, 0 106 C -26 106, -48 84, -48 56 C -48 30, -34 2, 0 -54 Z" fill="url(#wnDropMain)"/>
+      <path d="M -17 18 C -27 40, -25 65, -11 79" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.8" fill="none"/>
+    </g>
+
+  </g>
+</svg>

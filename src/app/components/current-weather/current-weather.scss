@@ -71,4 +71,5 @@
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @media (max-width:1180px) { .hero-grid, .hero-skeleton { grid-template-columns: minmax(0,1fr); } }
 @media (max-width:640px) { .weather-hero { padding: 18px 16px 14px; border-radius: 22px; } .forecast-strip { grid-template-columns: minmax(0,1fr); } .forecast-days { grid-template-columns: repeat(3,minmax(126px,1fr)); overflow-x: auto; padding-bottom: 4px; } .stats-cta { flex-direction: row; align-items: center; padding: 12px 14px; } }
+:host-context(body.native-platform) .weather-hero { backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); }
 @media (prefers-reduced-motion:reduce) { .weather-hero { transform: none !important; transition: none; } }

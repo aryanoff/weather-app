@@ -33,7 +33,8 @@ describe('Sidebar', () => {
     moreBtn.click();
     fixture.detectChanges();
     expect(el.querySelector('.more-sheet')).toBeTruthy();
-    expect(el.querySelectorAll('.sheet-item').length).toBe(3);
+    expect(el.querySelectorAll('.sheet-item').length).toBe(4);
+    expect(el.querySelector('a[href="/downloads/weather-now-v1.0.apk"]')).toBeTruthy();
 
     (el.querySelector('.sheet-backdrop') as HTMLElement).click();
     fixture.detectChanges();

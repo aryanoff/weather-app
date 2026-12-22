@@ -15,6 +15,7 @@ import {
 } from '@lucide/angular';
 import { ForecastDay } from '../../models/weather.models';
 import { Location } from '../../services/location';
+import { SoundService } from '../../services/sound';
 import { Weather } from '../../services/weather';
 import {
   formatForecastDate,
@@ -118,6 +119,7 @@ let shareSeq = 0;
 export class ShareForecast {
   private readonly weather = inject(Weather);
   private readonly locations = inject(Location);
+  private readonly sound = inject(SoundService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly day = input<ForecastDay | null>(null);
@@ -283,6 +285,7 @@ export class ShareForecast {
   }
 
   private triggerSent(message: string): void {
+    this.sound.click('send');
     this.sent.set(true);
     this.feedback.set(message);
     if (this.shouldReduceMotion()) {

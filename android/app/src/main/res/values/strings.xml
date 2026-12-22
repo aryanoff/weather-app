@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Weather Now</string>
+    <string name="title_activity_main">Weather Now</string>
+    <string name="package_name">com.aryan.weathernow</string>
+    <string name="custom_url_scheme">com.aryan.weathernow</string>
+</resources>

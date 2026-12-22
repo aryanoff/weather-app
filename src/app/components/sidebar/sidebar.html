@@ -127,6 +127,20 @@
           </span>
         </a>
       }
+      @if (!isNative) {
+        <a
+          class="sheet-item external"
+          href="/downloads/weather-now-v1.0.apk"
+          download="WeatherNow-v1.0.apk"
+          (click)="closeMore()"
+        >
+          <span class="sheet-icon" aria-hidden="true"><svg lucideDownload></svg></span>
+          <span class="sheet-copy">
+            <strong>Download Android App</strong>
+            <small>APK v1.0 · 15.4 MB · Android 8+</small>
+          </span>
+        </a>
+      }
       <a
         class="sheet-item external"
         href="https://aryannoff.vercel.app/"
