@@ -1,0 +1,55 @@
+:host { display: block; min-width: 0; }
+.cities-panel { padding: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 26px; box-shadow: var(--shadow); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.head-right { display: flex; align-items: center; gap: 6px; }
+.fav-note { font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0 0 10px; }
+h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+header a { font-size: 12px; color: var(--primary); font-weight: 600; white-space: nowrap; padding: 4px 10px; border-radius: 99px; transition: background 0.2s; &:hover { background: var(--primary-light); } }
+.city-list { display: grid; gap: 11px; }
+
+.city-card {
+  position: relative; border-radius: 18px; color: #fff; overflow: visible;
+  background: linear-gradient(135deg, #243354, #4c578f);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(21, 26, 50, 0.2);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s, opacity 0.2s;
+  cursor: grab;
+  &:active { cursor: grabbing; }
+  &:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px rgba(21, 26, 50, 0.28); }
+  &.is-pinned { border-color: rgba(165, 180, 252, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 22px rgba(79, 70, 229, 0.32); }
+  &.is-dragging { opacity: 0.45; transform: scale(0.97) rotate(-1.2deg); box-shadow: 0 16px 34px rgba(15, 23, 42, 0.38); }
+  &.drop-before::before, &.drop-after::after { content: ''; position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 99px; background: var(--primary); box-shadow: 0 0 10px rgba(93, 99, 255, 0.65); }
+  &.drop-before::before { top: -7px; }
+  &.drop-after::after { bottom: -7px; }
+  &:nth-child(2n) { background: linear-gradient(135deg, #1d4e68, #3d7d94); }
+  &:nth-child(3n) { background: linear-gradient(135deg, #3c3770, #665ea0); }
+}
+
+.city-main { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 14px 14px 10px; gap: 8px; text-align: left; min-height: 98px; }
+.city-copy { display: grid; gap: 3px; min-width: 0; strong { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; } span, small { font-size: 10.5px; opacity: 0.86; } }
+.city-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pinned-badge { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 99px; background: rgba(165, 180, 252, 0.28); color: #eef2ff; letter-spacing: 0.03em; text-transform: uppercase; opacity: 1 !important; }
+.city-weather { display: grid; justify-items: center; gap: 2px; flex-shrink: 0; app-weather-icon { width: 42px; height: 40px; } strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; } }
+
+.city-controls { display: flex; align-items: center; justify-content: space-between; padding: 0 11px 9px; }
+.grip-handle { display: grid; place-items: center; opacity: 0.62; transition: opacity 0.18s; svg { width: 15px; height: 15px; } .city-card:hover & { opacity: 1; } }
+.ctrl-btns {
+  display: flex; align-items: center; gap: 6px;
+  button {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.14); transition: background 0.2s, transform 0.18s;
+    &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); transform: scale(1.06); }
+    &:disabled { opacity: 0.3; cursor: default; }
+    svg { width: 14px; height: 14px; }
+  }
+}
+
+/* Inbox.mount("pin") thumbtack spring rotate & pop */
+.pin-btn .pin-svg { width: 16px; height: 16px; transform: rotate(36.6deg) scale(0.92); transition: transform 0.36s cubic-bezier(0.22, 1.45, 0.36, 1), color 0.2s; }
+.pin-btn.pinned { background: rgba(93, 99, 255, 0.42); color: #e0e7ff; .pin-svg { transform: rotate(0deg) scale(1.06); } }
+.pin-pop .pin-btn.pinned .pin-svg { animation: pinKick 0.38s cubic-bezier(0.22, 1.5, 0.36, 1); }
+@keyframes pinKick { 0% { transform: rotate(36.6deg) scale(0.85); } 55% { transform: rotate(-10deg) scale(1.22); } 100% { transform: rotate(0deg) scale(1.06); } }
+
+@media (max-width: 768px) { .ctrl-btns button { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .pin-btn .pin-svg, .city-card { transition: none !important; animation: none !important; } }
+.message { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; button { color: var(--primary); font-weight: 700; } }

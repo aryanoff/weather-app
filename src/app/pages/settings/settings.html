@@ -1,0 +1,123 @@
+<section class="settings">
+  <h1>Settings</h1>
+  <p class="subtitle">Personalize your Weather Now experience.</p>
+
+  <div class="setting-card">
+    <h2>Appearance</h2>
+    <div class="setting-row">
+      <span>Color theme</span>
+      <app-fancy-select
+        variant="appearance"
+        ariaLabel="Color theme"
+        [options]="themeOptions"
+        [value]="theme.mode()"
+        (valueChange)="themeMode($event)"
+      />
+    </div>
+    <label>
+      <span>Animations</span>
+      <input
+        type="checkbox"
+        [checked]="weather.animations()"
+        (change)="weather.setPreference('animations', $any($event.target).checked)"
+      />
+    </label>
+    <label>
+      <span>Reduced motion</span>
+      <input
+        type="checkbox"
+        [checked]="weather.reducedMotion()"
+        (change)="weather.setPreference('reducedMotion', $any($event.target).checked)"
+      />
+    </label>
+  </div>
+
+  <div class="setting-card">
+    <h2>Measurement units</h2>
+    <div class="setting-row">
+      <span>Temperature</span>
+      <app-fancy-select
+        variant="units"
+        ariaLabel="Temperature unit"
+        [options]="temperatureOptions"
+        [value]="weather.temperatureUnit()"
+        (valueChange)="temperature($event)"
+      />
+    </div>
+    <div class="setting-row">
+      <span>Wind speed</span>
+      <app-fancy-select
+        variant="units"
+        ariaLabel="Wind speed unit"
+        [options]="windOptions"
+        [value]="weather.windUnit()"
+        (valueChange)="wind($event)"
+      />
+    </div>
+    <div class="setting-row">
+      <span>Precipitation</span>
+      <app-fancy-select
+        variant="units"
+        ariaLabel="Precipitation unit"
+        [options]="precipOptions"
+        [value]="weather.precipitationUnit()"
+        (valueChange)="setPrecipitation($event)"
+      />
+    </div>
+    <div class="setting-row">
+      <span>Clock format</span>
+      <app-fancy-select
+        variant="units"
+        ariaLabel="Clock format"
+        [options]="clockOptions"
+        [value]="weather.clockFormat()"
+        (valueChange)="setClock($event)"
+      />
+    </div>
+  </div>
+
+  <div class="setting-card">
+    <h2>Location and data</h2>
+    <div class="setting-row">
+      <span>Default city</span>
+      <app-fancy-select
+        variant="location"
+        ariaLabel="Default city"
+        [placeholder]="location.selectedLocation().name"
+        [options]="cityOptions()"
+        [value]="selectedCityValue()"
+        (valueChange)="selectDefault($event)"
+      />
+    </div>
+    <p>
+      Use the search or location button to choose another city. GPS coordinates are used for the
+      current session.
+    </p>
+    <a routerLink="/locations">Manage favourite cities</a>
+    <div class="setting-row">
+      <span>Weather refresh interval</span>
+      <app-fancy-select
+        variant="location"
+        ariaLabel="Weather refresh interval"
+        [options]="refreshOptions"
+        [value]="'' + weather.refreshInterval()"
+        (valueChange)="setRefresh($event)"
+      />
+    </div>
+    <label>
+      <span>Forecast insights</span>
+      <input
+        type="checkbox"
+        [checked]="weather.notifications()"
+        (change)="weather.setPreference('notifications', $any($event.target).checked)"
+      />
+    </label>
+    <div class="setting-actions">
+      <button type="button" (click)="clear()">Clear cached weather</button>
+      <button type="button" (click)="reset()">Reset preferences</button>
+    </div>
+    @if (confirmation()) {
+      <p role="status">{{ confirmation() }}</p>
+    }
+  </div>
+</section>

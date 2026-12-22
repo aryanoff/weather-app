@@ -1,0 +1,28 @@
+<button
+  class="forecast-card"
+  type="button"
+  [class.selected]="selected()"
+  [attr.aria-pressed]="selected()"
+  (click)="select.emit(day().time)"
+>
+  <div class="date">
+    <strong>{{ formatDate(day().time, { weekday: 'long' }) }}</strong><span>{{
+      formatDate(day().time, { day: 'numeric', month: 'short' })
+    }}</span>
+  </div>
+  <app-weather-icon [code]="day().weather_code" />
+  <div class="temperatures">
+    <strong>{{ formatTemperature(day().temperature_2m_max, unit()) }}</strong><span>{{
+      formatTemperature(day().temperature_2m_min, unit())
+    }}</span>
+  </div>
+  <span class="condition">{{ condition(day().weather_code).label }}</span>
+  <span class="rain"
+    ><svg lucideDroplets aria-hidden="true"></svg
+    >{{
+      day().precipitation_probability_max == null
+        ? '—'
+        : formatNumber(day().precipitation_probability_max) + '%'
+    }}</span
+  >
+</button>

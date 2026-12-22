@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  margin-bottom: 12px;
+  --f-sheet-top: #f8fbff;
+  --f-sheet-bot: #dfe8f6;
+  --f-back-top: #dbe4f7;
+  --f-back-bot: #b9c9e8;
+  --f-lid-top: #f3f7ff;
+  --f-lid-bot: #d4e0f6;
+  --f-well: linear-gradient(145deg, #eef2fc, #e3eaf9);
+}
+:host-context(body.dark-theme) {
+  --f-sheet-top: #eef2ff;
+  --f-sheet-bot: #c7d2f2;
+  --f-back-top: #323c63;
+  --f-back-bot: #222a48;
+  --f-lid-top: #455387;
+  --f-lid-bot: #2c365c;
+  --f-well: linear-gradient(145deg, #212844, #171c31);
+}
+
+.folder-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px 10px;
+  border-radius: 18px;
+  background: var(--f-well);
+  border: 1.5px dashed var(--border);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: border-color 0.2s, box-shadow 0.22s, transform 0.2s;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:hover,
+  &.drop-ready {
+    border-color: var(--primary);
+  }
+
+  &.drop-over {
+    border-style: solid;
+    border-color: #5d63ff;
+    box-shadow: 0 0 0 4px rgba(93, 99, 255, 0.22), 0 12px 26px -10px rgba(93, 99, 255, 0.38);
+    transform: scale(1.02);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.folder-svg {
+  width: 100%;
+  max-width: 244px;
+  aspect-ratio: 272 / 140;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sheet-top { stop-color: var(--f-sheet-top); }
+.sheet-bot { stop-color: var(--f-sheet-bot); }
+.folder-back-top { stop-color: var(--f-back-top); }
+.folder-back-bot { stop-color: var(--f-back-bot); }
+.folder-lid-top { stop-color: var(--f-lid-top); }
+.folder-lid-bot { stop-color: var(--f-lid-bot); }
+.guide-line { stroke: #94a3c4; }
+.sheet-shadow { filter: drop-shadow(0 5px 8px rgba(20, 36, 79, 0.18)); }
+.folder-shadow { filter: drop-shadow(0 6px 12px rgba(20, 36, 79, 0.22)); }
+.sheet-tag { fill: #fff; font: 750 10.5px/1 inherit; letter-spacing: 0.04em; }
+.folder-count { fill: var(--primary); font: 700 15.5px/1 inherit; font-variant-numeric: tabular-nums; }
+:host-context(body.dark-theme) .folder-count { fill: #c7d2fe; }
+
+.zone-caption {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: -4px;
+  strong { color: var(--primary); font-weight: 700; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

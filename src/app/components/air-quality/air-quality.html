@@ -1,0 +1,64 @@
+<section class="air-card" aria-labelledby="air-title">
+  <header>
+    <h2 id="air-title"><svg lucideWind aria-hidden="true"></svg> Air Quality</h2>
+    <a routerLink="/air-quality" aria-label="Detailed air quality"
+      ><svg lucideArrowUpRight aria-hidden="true"></svg
+    ></a>
+  </header>
+  @if (air.isLoading() && !air.current()) {
+    <p role="status" class="state">Loading air quality…</p>
+  } @else if (air.error() && !air.current()) {
+    <p role="alert" class="state">{{ air.error() }}</p>
+    <button class="retry" type="button" (click)="air.refresh()">Retry</button>
+  } @else {
+    <div class="gauge" [style.--aqi-color]="category().color">
+      <svg viewBox="0 0 180 104" aria-hidden="true">
+        <path
+          class="track"
+          d="M12 92 A78 78 0 0 1 168 92"
+          fill="none"
+          stroke-width="10"
+          stroke-linecap="round"
+          pathLength="100"
+        />
+        <path
+          class="progress"
+          d="M12 92 A78 78 0 0 1 168 92"
+          fill="none"
+          stroke-width="10"
+          stroke-linecap="round"
+          pathLength="100"
+          [attr.stroke-dasharray]="gauge() + ' 100'"
+        />
+      </svg>
+      <div class="gauge-value">
+        <span>US AQI</span><strong>{{ format(air.current()?.us_aqi) }}</strong>
+      </div>
+    </div>
+    <p class="category" [style.color]="category().color">{{ category().text }}</p>
+    <p class="state">European AQI {{ format(air.current()?.european_aqi) }}</p>
+    <dl class="pollutant-grid">
+      @for (item of pollutants(); track item.name) {
+        <div>
+          <dt>{{ item.name }}</dt>
+          <dd>
+            {{ format(item.value, 1) }}
+            @if (item.value != null) {
+              <small>{{ item.unit }}</small>
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+    @if (air.error()) {
+      <p role="alert" class="state">{{ air.error() }} Showing last available readings.</p>
+      <button class="retry" type="button" (click)="air.refresh()">Retry</button>
+    }
+  }
+  <p class="source">
+    Data:
+    <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer"
+      >Open-Meteo / CAMS</a
+    >
+  </p>
+</section>

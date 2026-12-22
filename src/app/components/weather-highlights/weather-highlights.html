@@ -1,0 +1,54 @@
+<section aria-labelledby="highlights-title">
+  <div class="section-heading">
+    <h2 id="highlights-title">Today's Highlights</h2>
+    <span>{{ weather.currentWeather() ? 'Current conditions' : 'Weather overview' }}</span>
+  </div>
+  <div class="highlight-grid" [attr.aria-busy]="weather.isLoading()">
+    @for (card of cards(); track card.id) {
+      <article class="highlight-card">
+        <div class="card-top">
+          <span class="icon" [class]="card.id">
+            @switch (card.id) {
+              @case ('feels') {
+                <svg lucideThermometer aria-hidden="true"></svg>
+              }
+              @case ('wind') {
+                <svg lucideWind aria-hidden="true"></svg>
+              }
+              @case ('rain') {
+                <svg lucideCloudRain aria-hidden="true"></svg>
+              }
+              @case ('humidity') {
+                <svg lucideDroplets aria-hidden="true"></svg>
+              }
+              @case ('uv') {
+                <svg lucideSun aria-hidden="true"></svg>
+              }
+              @case ('cloud') {
+                <svg lucideCloud aria-hidden="true"></svg>
+              }
+            }
+          </span>
+          <h3>{{ card.title }}</h3>
+        </div>
+        @if (weather.isLoading() && !weather.currentWeather()) {
+          <div class="skeleton"></div>
+        } @else {
+          <strong class="value">{{ card.value }}</strong>
+        }
+        <p>{{ card.note }}</p>
+      </article>
+    }
+  </div>
+  <details class="advanced">
+    <summary>More weather details</summary>
+    <dl>
+      @for (detail of details(); track detail[0]) {
+        <div>
+          <dt>{{ detail[0] }}</dt>
+          <dd>{{ detail[1] }}</dd>
+        </div>
+      }
+    </dl>
+  </details>
+</section>

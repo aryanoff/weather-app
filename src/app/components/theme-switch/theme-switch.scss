@@ -1,0 +1,75 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.theme-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 145px;
+  height: 60px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 200ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+}
+
+.switch-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: grab;
+  filter: drop-shadow(0 4px 10px rgba(70, 80, 180, 0.16));
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+:host-context(body.dark-theme) .switch-svg {
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.45));
+}
+
+.mode-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.light-label {
+  fill: #4f5678;
+}
+
+.dark-label {
+  fill: #d0d4ff;
+}
+
+@media (max-width: 768px) {
+  .theme-switch-btn {
+    width: 121px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 420px) {
+  .theme-switch-btn {
+    width: 104px;
+    height: 43px;
+  }
+}

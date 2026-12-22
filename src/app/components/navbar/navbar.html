@@ -1,0 +1,39 @@
+<header class="navbar">
+  <div class="location">
+    <svg lucideMapPin aria-hidden="true"></svg>
+    <span [title]="location()">{{ location() }}</span>
+    <button
+      type="button"
+      class="locate-btn"
+      [disabled]="isLocating()"
+      [attr.aria-label]="isLocating() ? 'Detecting location' : 'Use my current location'"
+      [title]="isLocating() ? 'Detecting location...' : 'Use my location'"
+      (click)="useMyLocation()"
+    >
+      <svg lucideLocateFixed aria-hidden="true"></svg>
+    </button>
+    @if (locationError()) {
+      <span class="location-error" role="alert">{{ locationError() }}</span>
+    }
+  </div>
+
+  <app-live-search class="search-slot" />
+
+  <div class="actions">
+    <app-notification-center />
+
+    <app-theme-switch id="settings" />
+
+    <a
+      class="dev-link"
+      href="https://aryannoff.vercel.app/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Visit Developer portfolio"
+      title="Visit Developer — Aryan Singh Rajpoot"
+    >
+      <span>Visit Developer</span>
+      <svg lucideArrowUpRight aria-hidden="true"></svg>
+    </a>
+  </div>
+</header>

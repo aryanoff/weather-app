@@ -1,0 +1,120 @@
+<section
+  class="weather-hero"
+  [class.glass-hover]="glassActive()"
+  [style.--mx.%]="glassMx()"
+  [style.--my.%]="glassMy()"
+  [style.transform]="'perspective(1100px) rotateX(' + tiltX() + 'deg) rotateY(' + tiltY() + 'deg)'"
+  aria-label="Current weather"
+  (pointermove)="onGlassMove($event)"
+  (pointerleave)="onGlassLeave()"
+>
+  @if (errorMessage() && current()) {
+    <div class="error-banner" role="alert">
+      <div class="error-text">
+        <svg lucideAlertCircle aria-hidden="true"></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="retry-btn" (click)="refresh()">
+        <svg lucideRefreshCw aria-hidden="true"></svg>
+        <span>Retry</span>
+      </button>
+    </div>
+  }
+
+  @if (isLoading() && !current()) {
+    <div class="hero-skeleton" role="status" aria-label="Loading current weather">
+      <div class="sk-left">
+        <div class="sk temp"></div>
+        <div class="sk label"></div>
+      </div>
+      <div class="sk-days">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="sk day"></div>
+        }
+      </div>
+    </div>
+  } @else if (!current() && errorMessage()) {
+    <app-compass-otter
+      [compact]="true"
+      code="N/A"
+      headline="Weather data not found"
+      [message]="errorMessage()!"
+      actionLabel="Retry"
+      (action)="refresh()"
+    />
+  } @else if (current(); as data) {
+    <div class="hero-grid">
+      <div class="hero-overview">
+        <div class="hero-temp-row">
+          <div
+            class="hero-temp"
+            [attr.aria-label]="'Current temperature ' + temperatureValue() + unitSymbol()"
+          >
+            <span class="temp-num">{{ displayedTemperature() }}</span>
+            <span class="temp-unit">{{ unitSymbol() }}</span>
+          </div>
+          <app-weather-icon class="hero-icon" [code]="data.weather_code" [isDay]="data.is_day" />
+        </div>
+
+        <div class="hero-cond">
+          <span class="today-tag">Today</span>
+          <h1>{{ condition().label }}</h1>
+          <p class="feels">
+            <svg lucideThermometer aria-hidden="true"></svg>
+            <span>Feels like {{ feelsLike() }}</span>
+          </p>
+        </div>
+
+        <div class="hero-meta">
+          <span class="meta-item"
+            ><svg lucideMapPin aria-hidden="true"></svg>{{ locationLabel() }}</span
+          >
+          <span aria-hidden="true">•</span>
+          <span>{{ localTime() }}</span>
+        </div>
+      </div>
+
+      <div class="forecast-strip" aria-label="Next 3 days forecast">
+        <div class="forecast-days">
+          @for (day of nextThreeDays(); track day.time) {
+            <app-forecast-card
+              [day]="day"
+              [unit]="temperatureUnit()"
+              [selected]="selectedDay() === day.time"
+              (select)="selectDay($event)"
+            />
+          }
+        </div>
+
+        <button type="button" class="stats-cta" (click)="openStats()">
+          <span>Check<br />Full Stats</span>
+          <span class="cta-icon" aria-hidden="true"><svg lucideArrowUpRight></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-footer" aria-live="polite">
+      <span class="updated-at">
+        @if (isLoading()) {
+          Refreshing live data...
+        } @else if (lastUpdatedLabel()) {
+          {{ localDate() }} • Updated at {{ lastUpdatedLabel() }}
+          @if (errorMessage()) {
+            · Last available data
+          }
+        }
+      </span>
+
+      <button
+        type="button"
+        class="refresh-btn"
+        [disabled]="isLoading()"
+        aria-label="Refresh weather data"
+        (click)="refresh()"
+      >
+        <svg lucideRefreshCw [class.spin]="isLoading()" aria-hidden="true"></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  }
+</section>

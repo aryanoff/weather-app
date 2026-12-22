@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  flex: none;
+  width: 72px;
+  height: 64px;
+  pointer-events: none;
+  contain: layout style;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sun-rays {
+  transform-origin: 80px 68px;
+  animation: sun-turn 38s linear infinite;
+}
+
+.precipitation {
+  animation: precipitation 2.2s ease-in-out infinite;
+}
+
+@keyframes sun-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes precipitation {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: translateY(-1px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-rays,
+  .precipitation {
+    animation: none;
+  }
+}

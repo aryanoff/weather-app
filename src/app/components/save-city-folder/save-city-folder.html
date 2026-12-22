@@ -1,0 +1,128 @@
+<div
+  class="folder-zone"
+  [class.drop-ready]="drag.draggingCity() !== null"
+  [class.drop-over]="isExternalOver()"
+  [class.can-save]="canSaveCurrent()"
+  [class.is-saved]="isAlreadySaved() && !drag.draggingCity()"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="
+    canSaveCurrent()
+      ? 'Drag or tap to save ' + currentCity().name + ' to your cities'
+      : currentCity().name + ' is saved. Drag any searched city here to save it.'
+  "
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  (keydown)="onKeyActivate($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <svg #svgEl class="folder-svg" viewBox="0 0 272 140" aria-hidden="true">
+    <defs>
+      <linearGradient [attr.id]="uid + '-sheet'" x1="0" y1="-32" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" class="sheet-top" />
+        <stop offset="100%" class="sheet-bot" />
+      </linearGradient>
+      <linearGradient [attr.id]="uid + '-back'" x1="0" y1="-35" x2="0" y2="31" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" class="folder-back-top" />
+        <stop offset="100%" class="folder-back-bot" />
+      </linearGradient>
+      <linearGradient [attr.id]="uid + '-lid'" x1="0" y1="-17" x2="0" y2="33" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" class="folder-lid-top" />
+        <stop offset="100%" class="folder-lid-bot" />
+      </linearGradient>
+    </defs>
+
+    <!-- Dashed drag arrow guide -->
+    @if (pose().guideOpacity > 0.01) {
+      <g [attr.opacity]="pose().guideOpacity">
+        <path
+          d="M97 72H132"
+          class="guide-line"
+          fill="none"
+          stroke-width="2.15"
+          stroke-linecap="round"
+          stroke-dasharray="2.8 5"
+        />
+        <path
+          d="M127 67L133 72L127 77"
+          class="guide-line"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    }
+
+    <!-- Folder Back & Inside Pages -->
+    <g [attr.transform]="pose().folderTransform">
+      <rect x="-46" y="-35" width="46" height="30" rx="9" [attr.fill]="'url(#' + uid + '-back)'" />
+      <rect class="folder-shadow" x="-47" y="-24" width="94" height="55" rx="10" [attr.fill]="'url(#' + uid + '-back)'" />
+      <rect x="-41" y="-18" width="82" height="42" rx="5" fill="#96b2f7" />
+      <rect x="-38" y="-13" width="76" height="40" rx="4" fill="#ffffff" />
+    </g>
+
+    <!-- City Sheet behind lid when entering folder -->
+    @if (pose().sheetBehindLid && pose().sheetOpacity > 0.01) {
+      <g [attr.transform]="pose().sheetTransform" [attr.opacity]="pose().sheetOpacity">
+        <rect x="-25" y="-32" width="50" height="64" rx="8" [attr.fill]="'url(#' + uid + '-sheet)'" class="sheet-shadow" />
+        <path d="M9 -32V-21Q9 -16 14 -16H25Z" fill="#bdcbe0" />
+        <rect x="-15" y="-11" width="22" height="3" rx="1.5" fill="#aebbd0" />
+        <rect x="-15" y="-4" width="29" height="3" rx="1.5" fill="#c6d1e2" />
+        <rect x="-30" y="5" width="43" height="19" rx="5" fill="#5d63ff" />
+        <text x="-8.5" y="15.2" text-anchor="middle" dominant-baseline="middle" class="sheet-tag">{{ shortTag() }}</text>
+      </g>
+    }
+
+    <!-- Hinged Folder Front Lid -->
+    <g [attr.transform]="pose().lidTransform">
+      <rect class="folder-shadow" x="-50" y="-17" width="100" height="50" rx="11" [attr.fill]="'url(#' + uid + '-lid)'" />
+      <text x="0" y="9" text-anchor="middle" dominant-baseline="middle" class="folder-count">{{ cityBadgeLabel() }}</text>
+    </g>
+
+    <!-- Draggable City Sheet in front -->
+    @if (!pose().sheetBehindLid && pose().sheetOpacity > 0.01) {
+      <g [attr.transform]="pose().sheetTransform" [attr.opacity]="pose().sheetOpacity">
+        <rect x="-25" y="-32" width="50" height="64" rx="8" [attr.fill]="'url(#' + uid + '-sheet)'" class="sheet-shadow" />
+        <path d="M9 -32V-21Q9 -16 14 -16H25Z" fill="#bdcbe0" />
+        <rect x="-15" y="-11" width="22" height="3" rx="1.5" fill="#aebbd0" />
+        <rect x="-15" y="-4" width="29" height="3" rx="1.5" fill="#c6d1e2" />
+        <rect x="-30" y="5" width="43" height="19" rx="5" fill="#5d63ff" />
+        <text x="-8.5" y="15.2" text-anchor="middle" dominant-baseline="middle" class="sheet-tag">{{ shortTag() }}</text>
+      </g>
+    }
+
+    <!-- Celebration Burst -->
+    @if (pose().burstOpacity > 0.01) {
+      <g transform="translate(136 66)" [attr.opacity]="pose().burstOpacity">
+        @for (ray of pose().burstRays; track ray.angle) {
+          <g [attr.transform]="'rotate(' + ray.angle + ')'">
+            <rect [attr.x]="ray.dist" y="-1.3" [attr.width]="ray.len" height="2.6" rx="1.3" [attr.fill]="ray.color" />
+          </g>
+        }
+      </g>
+    }
+  </svg>
+
+  <span class="zone-caption">
+    @if (isExternalOver()) {
+      Drop {{ drag.draggingCity()?.name }} to save!
+    } @else if (drag.draggingCity()) {
+      Drop here to save city
+    } @else if (isFull()) {
+      Folder full (12 max)
+    } @else if (canSaveCurrent()) {
+      Drag or tap to save <strong>{{ currentCity().name }}</strong>
+    } @else {
+      Saved · Drag searched city here
+    }
+  </span>
+
+  @if (feedback()) {
+    <span class="sr-only" aria-live="polite">{{ feedback() }}</span>
+  }
+</div>

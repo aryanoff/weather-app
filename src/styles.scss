@@ -1,1 +1,134 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary: #5d63ff;
+  --primary-hover: #484ee6;
+  --primary-light: #d8dcff;
+
+  --background: #f4f6ff;
+  --card-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+
+  --text-primary: #090d20;
+  --text-secondary: #646b82;
+
+  --border: #e6e9f4;
+  --accent: #53c9ee;
+
+  --shadow: 0 4px 12px rgba(45, 55, 130, 0.04), 0 14px 34px rgba(70, 80, 180, 0.07);
+  --shadow-hover: 0 8px 20px rgba(45, 55, 130, 0.07), 0 18px 38px rgba(70, 80, 180, 0.12);
+
+  --radius: 24px;
+  --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.dark-theme {
+  --background: #0e1120;
+  --card-bg: #181d30;
+  --sidebar-bg: #141828;
+
+  --text-primary: #f5f7ff;
+  --text-secondary: #9fa7c2;
+
+  --border: #2c334a;
+  --primary-light: #2b3460;
+
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.22), 0 14px 34px rgba(0, 0, 0, 0.28);
+  --shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.32), 0 18px 40px rgba(0, 0, 0, 0.36);
+
+  color-scheme: dark;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 18% 0%, rgba(93, 99, 255, 0.09), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(83, 201, 238, 0.08), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-theme {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 18% 0%, rgba(93, 99, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(83, 201, 238, 0.08), transparent 60%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-light);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

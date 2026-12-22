@@ -1,0 +1,157 @@
+<section class="cities-panel" aria-labelledby="cities-title">
+  <header>
+    <h2 id="cities-title">Other Cities</h2>
+    <div class="head-right">
+      <app-favorite-star
+        [starred]="cities.favoriteCount() > 0"
+        [count]="cities.favoriteCount()"
+        label="Your starred cities"
+        titleText="Your favourites saved on this device (no global user counter API connected)"
+      />
+      <a routerLink="/locations">View All</a>
+    </div>
+  </header>
+
+  <!-- Interactive Drag-to-Folder (Inbox.mount("file")) -->
+  <app-save-city-folder />
+
+  @if (cities.error()) {
+    <p class="message" role="alert">
+      {{ cities.error() }} <button type="button" (click)="cities.refresh()">Retry</button>
+    </p>
+  }
+  @if (cities.isLoading()) {
+    <p class="message" role="status">Updating city weather…</p>
+  }
+  @if (!cities.cities().length) {
+    <p class="message">Search for a city and drag it into the folder above.</p>
+  }
+  <p class="fav-note">
+    Drag cards to reorder or tap the pin to float any city to the top.
+  </p>
+  <div class="city-list">
+    @for (city of cities.cities(); track cities.key(city.location); let i = $index) {
+      @let cityKey = cities.key(city.location);
+      @let preview = cities.preview(city.location);
+      <article
+        class="city-card"
+        draggable="true"
+        [attr.data-city-key]="cityKey"
+        [class.favorite]="city.favorite"
+        [class.is-pinned]="city.pinned"
+        [class.pin-pop]="justPinnedKey() === cityKey"
+        [class.is-dragging]="draggingIndex() === i"
+        [class.drop-before]="dropTargetIndex() === i && draggingIndex() !== null && draggingIndex()! > i"
+        [class.drop-after]="dropTargetIndex() === i && draggingIndex() !== null && draggingIndex()! < i"
+        (dragstart)="onCardDragStart($event, i)"
+        (dragover)="onCardDragOver($event, i)"
+        (drop)="onCardDrop($event, i)"
+        (dragend)="clearDragState()"
+      >
+        <button
+          type="button"
+          class="city-main"
+          (click)="location.selectLocation(city.location)"
+          [attr.aria-label]="'View weather for ' + city.location.name"
+        >
+          <div class="city-copy">
+            <div class="city-name-row">
+              <strong>{{ city.location.name }}</strong>
+              @if (city.pinned) {
+                <span class="pinned-badge">Pinned</span>
+              }
+            </div>
+            <span>{{ city.location.country }}</span>
+            <small>{{
+              condition(preview?.current?.weather_code, preview?.current?.is_day).label
+            }}</small>
+            <small>{{
+              time(
+                now(),
+                preview?.timezone ?? city.location.timezone,
+                weather.clockFormat() === '12h'
+              )
+            }}</small>
+            <small>
+              H {{ format(preview?.daily?.temperature_2m_max?.[0], weather.temperatureUnit()) }} ·
+              L {{ format(preview?.daily?.temperature_2m_min?.[0], weather.temperatureUnit()) }}
+            </small>
+          </div>
+          <div class="city-weather">
+            <app-weather-icon
+              [code]="preview?.current?.weather_code"
+              [isDay]="preview?.current?.is_day"
+            />
+            <strong>{{
+              format(preview?.current?.temperature_2m, weather.temperatureUnit())
+            }}</strong>
+          </div>
+        </button>
+        <div class="city-controls">
+          <span class="grip-handle" title="Drag to reorder" aria-hidden="true">
+            <svg lucideGripVertical></svg>
+          </span>
+          <div class="ctrl-btns">
+            <button
+              type="button"
+              class="pin-btn"
+              [class.pinned]="city.pinned"
+              [attr.aria-label]="(city.pinned ? 'Unpin ' : 'Pin ') + city.location.name + ' to top'"
+              [attr.aria-pressed]="!!city.pinned"
+              [title]="city.pinned ? 'Unpin city' : 'Pin city to top'"
+              (click)="togglePin(city.location)"
+            >
+              <svg class="pin-svg" viewBox="-14 -14 28 28" aria-hidden="true">
+                @if (city.pinned) {
+                  <path [attr.d]="pinFillPath" fill="currentColor" />
+                }
+                <path
+                  [attr.d]="pinPath"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <app-favorite-star
+              [compact]="true"
+              [starred]="city.favorite"
+              [label]="'Favorite ' + city.location.name"
+              [titleText]="
+                city.favorite
+                  ? 'Saved to your favourites on this device'
+                  : 'Add to your favourites on this device'
+              "
+              (toggled)="cities.toggleFavorite(city.location)"
+            />
+            <button
+              type="button"
+              [disabled]="i === 0"
+              [attr.aria-label]="'Move ' + city.location.name + ' up'"
+              (click)="cities.move(i, -1)"
+            >
+              <svg lucideChevronUp aria-hidden="true"></svg>
+            </button>
+            <button
+              type="button"
+              [disabled]="i === cities.cities().length - 1"
+              [attr.aria-label]="'Move ' + city.location.name + ' down'"
+              (click)="cities.move(i, 1)"
+            >
+              <svg lucideChevronDown aria-hidden="true"></svg>
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Remove ' + city.location.name"
+              (click)="cities.remove(city.location)"
+            >
+              <svg lucideX aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

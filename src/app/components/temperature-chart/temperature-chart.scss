@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.chart-card {
+  padding: 24px;
+  background: var(--card-bg);
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+header p,
+.daily-note {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 18px 0 12px;
+  padding-bottom: 5px;
+
+  button {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 8px 13px;
+    border-radius: 99px;
+    color: var(--text-secondary);
+    background: var(--background);
+    border: 1px solid transparent;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+
+    &:hover:not(.active) {
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    &.active {
+      background: linear-gradient(135deg, #656bff, #4e54f2);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(93, 99, 255, 0.28);
+    }
+  }
+}
+
+.chart-area {
+  height: 248px;
+  min-width: 0;
+}
+
+.chart-empty {
+  height: 225px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+details {
+  margin-top: 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.table-wrap {
+  max-height: 260px;
+  overflow: auto;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--text-primary);
+  background: var(--background);
+  position: sticky;
+  top: 0;
+}
+
+@media (max-width: 480px) {
+  .chart-card { padding: 16px; border-radius: 20px; }
+  .chart-area { height: 205px; }
+  h2 { font-size: 16px; }
+}

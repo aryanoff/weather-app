@@ -1,0 +1,34 @@
+<section class="otter-card" [class.compact]="compact()" [attr.aria-label]="headline()">
+  <div #stage class="otter-stage">
+    @if (code()) {
+      <span class="backdrop-code" aria-hidden="true">{{ code() }}</span>
+    }
+
+    <canvas
+      #canvas
+      class="otter-canvas"
+      [class.hidden]="!webglReady()"
+      aria-label="Compass otter explorer holding a map, following your pointer"
+    ></canvas>
+
+    @if (!webglReady()) {
+      <img
+        class="otter-fallback"
+        src="/assets/otter/otter.webp"
+        alt="Compass otter explorer holding a map"
+        loading="eager"
+      />
+    }
+  </div>
+
+  <div class="otter-copy">
+    <h2>{{ headline() }}</h2>
+    <p>{{ message() }}</p>
+    @if (actionLabel()) {
+      <button type="button" class="otter-cta" (click)="onActionClick()">
+        <svg lucideArrowLeft aria-hidden="true"></svg>
+        <span>{{ actionLabel() }}</span>
+      </button>
+    }
+  </div>
+</section>

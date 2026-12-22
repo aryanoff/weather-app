@@ -1,0 +1,49 @@
+<aside class="sidebar">
+  <a routerLink="/" class="logo" aria-label="Weather Now dashboard">
+    <span class="logo-emblem">
+      <app-brand-logo [size]="48" />
+    </span>
+    <span class="logo-text">Weather Now</span>
+  </a>
+
+  <nav
+    class="navigation"
+    aria-label="Main navigation"
+    [style.--active-idx]="activeIndex() >= 0 ? activeIndex() : 0"
+    [style.--count]="navItems.length"
+  >
+    @if (showIndicator()) {
+      <span class="active-pill" aria-hidden="true"></span>
+    }
+
+    @for (item of navItems; track item.path; let i = $index) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="item.label"
+        [attr.data-icon]="item.icon"
+        (mouseenter)="hoveredIndex.set(i)"
+        (mouseleave)="hoveredIndex.set(null)"
+        (focus)="hoveredIndex.set(i)"
+        (blur)="hoveredIndex.set(null)"
+      >
+        <span class="icon-wrap" aria-hidden="true">
+          @switch (item.icon) {
+            @case ('dashboard') { <svg lucideLayoutDashboard></svg> }
+            @case ('statistics') { <svg lucideChartColumn></svg> }
+            @case ('locations') { <svg lucideMapPin></svg> }
+            @case ('forecast') { <svg lucideCalendarDays></svg> }
+            @case ('air') { <svg lucideWind></svg> }
+            @case ('settings') { <svg lucideSettings></svg> }
+          }
+        </span>
+
+        <span class="nav-tooltip" [class.visible]="hoveredIndex() === i" role="tooltip">
+          {{ item.label }}
+        </span>
+      </a>
+    }
+  </nav>
+</aside>

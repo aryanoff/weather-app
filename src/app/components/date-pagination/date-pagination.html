@@ -1,0 +1,47 @@
+@if (days().length > 0) {
+  <div class="pagination-wrap" (keydown)="onKeyDown($event)">
+    <div class="pill-bar">
+      <button
+        type="button"
+        class="nav-arrow"
+        [disabled]="!canPrev()"
+        aria-label="Previous day"
+        (click)="step(-1)"
+      >
+        <svg lucideChevronLeft aria-hidden="true"></svg>
+      </button>
+
+      <div #itemsWrap class="items-wrap" role="tablist" aria-label="Forecast dates">
+        <div #tip class="bud-tip" aria-hidden="true">{{ tipText() }}</div>
+        <span #lens class="mercury-lens" aria-hidden="true"></span>
+
+        @for (item of visibleDays(); track item.day.time) {
+          <button
+            type="button"
+            class="day-btn"
+            role="tab"
+            [class.active]="item.globalIndex === activeIndex()"
+            [attr.aria-selected]="item.globalIndex === activeIndex()"
+            [attr.aria-label]="item.shortWeekday + ' ' + item.dayNum"
+            (click)="pick(item.globalIndex)"
+          >
+            <small>{{ item.shortWeekday }}</small>
+            <strong>{{ item.dayNum }}</strong>
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="nav-arrow"
+        [disabled]="!canNext()"
+        aria-label="Next day"
+        (click)="step(1)"
+      >
+        <svg lucideChevronRight aria-hidden="true"></svg>
+      </button>
+    </div>
+
+    <p class="meta-line" aria-live="polite">{{ footerLabel() }}</p>
+  </div>
+}

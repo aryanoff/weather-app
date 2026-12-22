@@ -1,0 +1,72 @@
+<section class="sun-card" aria-label="Sunrise and sunset">
+  <header>
+    <h2>Sun &amp; Moon</h2>
+    <span>{{ localTime() }}</span>
+  </header>
+  <div class="sun-arc">
+    <svg viewBox="0 0 200 112" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun-progress" x1="0%" x2="100%">
+          <stop offset="0%" stop-color="#817bff" />
+          <stop offset="100%" stop-color="#4641bb" />
+        </linearGradient>
+      </defs>
+      <path
+        class="track"
+        pathLength="100"
+        d="M18 94 A82 82 0 0 1 182 94"
+        fill="none"
+        stroke-width="8"
+        stroke-linecap="round"
+      />
+      <path
+        pathLength="100"
+        d="M18 94 A82 82 0 0 1 182 94"
+        fill="none"
+        stroke="url(#sun-progress)"
+        stroke-width="8"
+        stroke-linecap="round"
+        [attr.stroke-dasharray]="daylight().progress * 100 + ' 100'"
+      />
+      <circle [attr.cx]="dot().x" [attr.cy]="dot().y" r="15" fill="#5d63ff" />
+      <g [attr.transform]="'translate(' + (dot().x - 10) + ' ' + (dot().y - 10) + ')'">
+        @if (daylight().day) {
+          <svg lucideSun [attr.width]="20" [attr.height]="20" stroke="#fff"></svg>
+        } @else {
+          <svg lucideMoon [attr.width]="20" [attr.height]="20" stroke="#fff"></svg>
+        }
+      </g>
+    </svg>
+    <div class="clock">
+      <strong>{{ daylight().remaining }}</strong><span>{{ daylight().label }}</span>
+    </div>
+  </div>
+  <div class="sun-times">
+    <div>
+      <span>Sunrise</span><strong>{{ format(today()?.sunrise) }}</strong>
+    </div>
+    <div>
+      <span>Sunset</span><strong>{{ format(today()?.sunset) }}</strong>
+    </div>
+  </div>
+  <p class="daylight">Daylight {{ duration() }}</p>
+  <div class="tomorrow">
+    <div>
+      <span>Sunrise</span><strong>{{ format(tomorrow()?.sunrise) }}</strong>
+    </div>
+    <b>Tomorrow</b>
+    <div>
+      <span>Sunset</span><strong>{{ format(tomorrow()?.sunset) }}</strong>
+    </div>
+  </div>
+  @if (moon()) {
+    <div class="moon">
+      <svg lucideMoon aria-hidden="true"></svg>
+      <div>
+        <strong>{{ moon() }}</strong><small
+          >Rise {{ format(today()?.moonrise) }} · Set {{ format(today()?.moonset) }}</small
+        >
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,121 @@
+<section class="page-head">
+  <div>
+    <h1>Detailed Forecast</h1>
+    <p>{{ weather.selectedLocation().name }} · Daily outlook</p>
+  </div>
+  <div class="range-buttons" role="group" aria-label="Forecast length">
+    <button [class.active]="limit() === 7" (click)="limit.set(7)">7 days</button
+    ><button [class.active]="limit() === 16" (click)="limit.set(16)">16 days</button>
+  </div>
+</section>
+@if (weather.isLoading() && !weather.response()) {
+  <p role="status" class="empty">Loading forecast...</p>
+} @else if (weather.errorMessage() && !weather.response()) {
+  <app-compass-otter
+    [compact]="true"
+    code="N/A"
+    headline="Forecast data not found"
+    [message]="weather.errorMessage()!"
+    actionLabel="Retry forecast"
+    (action)="weather.refresh()"
+  />
+} @else {
+  <app-date-pagination
+    [days]="days()"
+    [selectedTime]="selected()?.time ?? null"
+    (selectDay)="weather.selectDay($event)"
+  />
+  @if (selected(); as day) {
+    <section class="forecast-details selected-day">
+      <h2>{{ date(day.time, { weekday: 'long', month: 'long', day: 'numeric' }) }}</h2>
+      <dl>
+        <div>
+          <dt>Chance of rain</dt>
+          <dd>
+            {{
+              day.precipitation_probability_max == null
+                ? '—'
+                : number(day.precipitation_probability_max) + '%'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>Rain amount</dt>
+          <dd>{{ weather.formatPrecipitation(day.rain_sum) }}</dd>
+        </div>
+        <div>
+          <dt>Maximum wind</dt>
+          <dd>{{ wind(day.wind_speed_10m_max, weather.windUnit()) }}</dd>
+        </div>
+        <div>
+          <dt>Humidity (mean)</dt>
+          <dd>
+            {{
+              day.relative_humidity_2m_mean == null
+                ? '—'
+                : number(day.relative_humidity_2m_mean) + '%'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>UV index max</dt>
+          <dd>{{ number(day.uv_index_max, 1) }}</dd>
+        </div>
+        <div>
+          <dt>Sunrise</dt>
+          <dd>{{ formatTime(day.sunrise, weather.clockFormat() === '12h') }}</dd>
+        </div>
+        <div>
+          <dt>Sunset</dt>
+          <dd>{{ formatTime(day.sunset, weather.clockFormat() === '12h') }}</dd>
+        </div>
+        <div>
+          <dt>Sunshine</dt>
+          <dd>
+            {{
+              day.sunshine_duration == null
+                ? '—'
+                : number(day.sunshine_duration / 3600, 1) + ' hours'
+            }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <app-share-forecast [day]="day" />
+  }
+  <div class="forecast-grid">
+    @for (day of days(); track day.time) {
+      <app-forecast-card
+        [day]="day"
+        [unit]="weather.temperatureUnit()"
+        [selected]="selected()?.time === day.time"
+        (select)="weather.selectDay($event)"
+      />
+    }
+  </div>
+  <section class="forecast-details">
+    <h2>Daily temperature range</h2>
+    @for (day of days(); track day.time) {
+      <button
+        type="button"
+        class="range-row"
+        (click)="weather.selectDay(day.time)"
+        [class.active]="selected()?.time === day.time"
+      >
+        <span>{{
+          date(day.time, { weekday: 'short', month: 'short', day: 'numeric' })
+        }}</span><strong>{{ temp(day.temperature_2m_min, weather.temperatureUnit()) }}</strong
+        ><span class="range-track"
+          ><span
+            [style.left.%]="position(day.temperature_2m_min)"
+            [style.width.%]="
+              day.temperature_2m_max == null || day.temperature_2m_min == null
+                ? 0
+                : position(day.temperature_2m_max) - position(day.temperature_2m_min)
+            "
+          ></span></span
+        ><strong>{{ temp(day.temperature_2m_max, weather.temperatureUnit()) }}</strong>
+      </button>
+    }
+  </section>
+}

@@ -1,0 +1,114 @@
+@if (compact()) {
+  <button
+    type="button"
+    class="star-compact"
+    [class.is-starred]="starred()"
+    [attr.aria-label]="label()"
+    [attr.aria-pressed]="starred()"
+    [attr.title]="titleText() || label()"
+    [style.transform]="'scale(' + pose().pressScale + ')'"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+    (pointerleave)="onPointerUp()"
+    (click)="onClick($event)"
+  >
+    <svg viewBox="-34 -34 68 68" aria-hidden="true">
+      <defs>
+        <linearGradient [attr.id]="uid + '-gold'" x1="0" y1="-19" x2="0" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffdc55" />
+          <stop offset="100%" stop-color="#ffac15" />
+        </linearGradient>
+      </defs>
+
+      @if (pose().burstOpacity > 0.01) {
+        <g [attr.opacity]="pose().burstOpacity">
+          @for (ray of pose().burstRays; track ray.angle) {
+            <g [attr.transform]="'rotate(' + ray.angle + ')'">
+              <rect
+                [attr.x]="ray.dist * 0.72"
+                y="-1.4"
+                [attr.width]="ray.len * 0.85"
+                height="2.8"
+                rx="1.4"
+                [attr.fill]="ray.color"
+              />
+            </g>
+          }
+        </g>
+      }
+
+      <g [attr.transform]="pose().starTransform">
+        <path [attr.d]="starPath" fill="none" class="star-outline" stroke-width="2.7" stroke-linejoin="round" />
+        <g [attr.opacity]="pose().fillOpacity">
+          <path [attr.d]="starPath" [attr.fill]="'url(#' + uid + '-gold)'" stroke="#ef950c" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M-12 -2L-5 -4L-1 -12" fill="none" stroke="#fff0a2" stroke-width="2.1" stroke-linecap="round" />
+        </g>
+      </g>
+    </svg>
+  </button>
+} @else {
+  <div
+    class="star-pill"
+    [class.is-starred]="starred()"
+    [attr.title]="titleText() || label()"
+    [attr.aria-label]="label() + (currCount() !== null ? ': ' + currCount() : '')"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="star-socket" aria-hidden="true">
+      <svg viewBox="-32 -32 64 64">
+        <defs>
+          <linearGradient [attr.id]="uid + '-gold'" x1="0" y1="-19" x2="0" y2="16" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffdc55" />
+            <stop offset="100%" stop-color="#ffac15" />
+          </linearGradient>
+        </defs>
+        @if (pose().burstOpacity > 0.01) {
+          <g [attr.opacity]="pose().burstOpacity">
+            @for (ray of pose().burstRays; track ray.angle) {
+              <g [attr.transform]="'rotate(' + ray.angle + ')'">
+                <rect
+                  [attr.x]="ray.dist * 0.72"
+                  y="-1.3"
+                  [attr.width]="ray.len * 0.8"
+                  height="2.6"
+                  rx="1.3"
+                  [attr.fill]="ray.color"
+                />
+              </g>
+            }
+          </g>
+        }
+        <g [attr.transform]="pose().starTransform">
+          <path [attr.d]="starPath" fill="none" class="star-outline-pill" stroke-width="2.6" stroke-linejoin="round" />
+          <g [attr.opacity]="pose().fillOpacity">
+            <path [attr.d]="starPath" [attr.fill]="'url(#' + uid + '-gold)'" stroke="#ef950c" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M-12 -2L-5 -4L-1 -12" fill="none" stroke="#fff0a2" stroke-width="2" stroke-linecap="round" />
+          </g>
+        </g>
+      </svg>
+    </span>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <span class="count-window" aria-hidden="true">
+      @if (pose().rollProgress < 0.99 && prevCount() !== null && prevCount() !== currCount()) {
+        <span
+          class="count-num"
+          [style.transform]="'translateY(' + (-rollDir() * pose().rollProgress * 100) + '%)'"
+          [style.opacity]="1 - pose().rollProgress"
+        >
+          {{ prevCount() }}
+        </span>
+      }
+      <span
+        class="count-num"
+        [style.transform]="'translateY(' + (rollDir() * (1 - pose().rollProgress) * 100) + '%)'"
+        [style.opacity]="pose().rollProgress"
+      >
+        {{ currCount() ?? 0 }}
+      </span>
+    </span>
+  </div>
+}

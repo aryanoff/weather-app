@@ -1,0 +1,99 @@
+<form
+  #searchBox
+  class="search-box"
+  [class.expanded]="showSearch()"
+  [class.confirmed]="searchConfirmed() !== null"
+  [class.leaving]="confirmLeaving()"
+  role="search"
+  (submit)="submitSearch($event)"
+  (focusout)="handleSearchFocusOut($event)"
+>
+  @if (matchBudLabel(); as budText) {
+    <div class="match-bud" [class.loading]="isSearching()" role="status" aria-live="polite">
+      <span class="bud-dot" aria-hidden="true"></span>
+      <span>{{ budText }}</span>
+    </div>
+  }
+
+  @if (searchConfirmed(); as cityName) {
+    <span class="teal-wipe" aria-hidden="true"></span>
+    <span class="done-spark s1" aria-hidden="true"></span>
+    <span class="done-spark s2" aria-hidden="true"></span>
+    <button type="button" class="confirmed-pill" (click)="expandSearch()" aria-label="Search another city">
+      <svg class="done-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M4.5 10.4L8.2 14.1L15.6 6.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="done-text">{{ cityName }}</span>
+    </button>
+  }
+
+  <button
+    type="button"
+    class="search-trigger"
+    [attr.aria-label]="showSearch() ? 'Search city' : 'Open city search'"
+    [attr.aria-expanded]="showSearch()"
+    (click)="submitSearch()"
+  >
+    <svg lucideSearch aria-hidden="true"></svg>
+  </button>
+
+  <input
+    #searchInput
+    type="search"
+    name="city"
+    role="combobox"
+    aria-label="City name"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="showSearch() && (suggestions().length > 0 || isSearching() || hasSearched())"
+    [attr.aria-controls]="showSearch() ? 'city-suggestions' : null"
+    [attr.aria-activedescendant]="activeOptionId()"
+    placeholder="Search city or location..."
+    [formControl]="searchControl"
+    (focus)="expandSearch()"
+    (keydown)="handleSearchKeys($event)"
+    autocomplete="off"
+  />
+
+  @if (showSearch() && searchControl.value) {
+    <button type="button" class="clear-btn" aria-label="Clear search" (click)="clearSearch()">
+      <svg lucideX aria-hidden="true"></svg>
+    </button>
+  }
+
+  @if (showSearch() && (isSearching() || searchError() || suggestions().length > 0 || hasSearched())) {
+    <div class="search-dropdown" id="city-suggestions" role="listbox" aria-label="City suggestions">
+      @if (isSearching()) {
+        <p class="search-status" role="status">Searching cities...</p>
+      } @else if (searchError()) {
+        <p class="search-status error" role="alert">{{ searchError() }}</p>
+      } @else if (suggestions().length > 0) {
+        @for (city of suggestions(); track city.id ?? city.latitude + ',' + city.longitude; let i = $index) {
+          <button
+            type="button"
+            class="suggestion-item"
+            role="option"
+            draggable="true"
+            [id]="'city-suggestion-' + i"
+            [class.active]="activeIndex() === i"
+            [attr.aria-selected]="activeIndex() === i"
+            (dragstart)="onSuggestionDragStart($event, city)"
+            (dragend)="onSuggestionDragEnd()"
+            (click)="selectCity(city)"
+          >
+            <app-mini-map [latitude]="city.latitude" [longitude]="city.longitude" [label]="city.name" />
+            <span class="suggestion-text">
+              <strong>{{ city.name }}</strong>
+              <small>{{ locationMeta(city) }}</small>
+            </span>
+            @if (city.countryCode) {
+              <span class="country-tag">{{ city.countryCode }}</span>
+            }
+          </button>
+        }
+        <p class="map-attr">Satellite imagery: Esri World Imagery</p>
+      } @else if (hasSearched()) {
+        <p class="search-status" role="status">No matching cities found.</p>
+      }
+    </div>
+  }
+</form>

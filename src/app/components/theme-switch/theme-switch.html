@@ -1,0 +1,156 @@
+<button
+  type="button"
+  class="theme-switch-btn"
+  role="switch"
+  [attr.aria-checked]="theme.isDark()"
+  [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+  [title]="theme.isDark() ? 'Dark mode (click or drag to switch)' : 'Light mode (click or drag to switch)'"
+  (click)="onClick($event)"
+  (keydown)="onKeyDown($event)"
+>
+  <svg
+    #svgEl
+    class="switch-svg"
+    viewBox="0 0 116 48"
+    aria-hidden="true"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+  >
+    <defs>
+      <mask [attr.id]="uid + '-moon-mask'">
+        <rect x="-18" y="-18" width="36" height="36" fill="#FFFFFF" />
+        <circle #moonCut cx="13" cy="-11" r="3.5" fill="#000000" />
+      </mask>
+
+      <clipPath [attr.id]="uid + '-track-clip'">
+        <rect #trackClip x="4" y="4" width="108" height="40" rx="20" />
+      </clipPath>
+
+      <radialGradient [attr.id]="uid + '-solar'" cx="26%" cy="50%" r="68%">
+        <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.45" />
+        <stop offset="52%" stop-color="#D0D4FF" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      </radialGradient>
+
+      <radialGradient [attr.id]="uid + '-lunar'" cx="74%" cy="50%" r="68%">
+        <stop offset="0%" stop-color="#5D63FF" stop-opacity="0.48" />
+        <stop offset="52%" stop-color="#53C9EE" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#101321" stop-opacity="0" />
+      </radialGradient>
+
+      <linearGradient [attr.id]="uid + '-crown'" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+        <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.06" />
+        <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0" />
+      </linearGradient>
+
+      <linearGradient [attr.id]="uid + '-bounce'" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#53C9EE" stop-opacity="0" />
+        <stop offset="76%" stop-color="#53C9EE" stop-opacity="0" />
+        <stop offset="100%" stop-color="#D0D4FF" stop-opacity="0.28" />
+      </linearGradient>
+
+      <linearGradient [attr.id]="uid + '-caustic'" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#53C9EE" stop-opacity="0.58" />
+        <stop offset="38%" stop-color="#D0D4FF" stop-opacity="0.32" />
+        <stop offset="72%" stop-color="#5D63FF" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#FCD34D" stop-opacity="0.46" />
+      </linearGradient>
+
+      <linearGradient [attr.id]="uid + '-bevel'" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62" />
+        <stop offset="42%" stop-color="#A4ABC2" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#5D63FF" stop-opacity="0.28" />
+      </linearGradient>
+
+      <linearGradient [attr.id]="uid + '-orb-rim'" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+        <stop offset="50%" stop-color="#D0D4FF" stop-opacity="0.36" />
+        <stop offset="100%" stop-color="#53C9EE" stop-opacity="0.42" />
+      </linearGradient>
+    </defs>
+
+    <g #scaleWrap transform="translate(58,24) scale(1) translate(-58,-24)">
+      <rect #trackBody x="4" y="4" width="108" height="40" rx="20" fill="#ECEFFE" />
+
+      <g [attr.clip-path]="'url(#' + uid + '-track-clip)'">
+        <rect #solarBg x="0" y="0" width="116" height="48" [attr.fill]="'url(#' + uid + '-solar)'" opacity="1" />
+        <rect #lunarBg x="0" y="0" width="116" height="48" [attr.fill]="'url(#' + uid + '-lunar)'" opacity="0" />
+
+        <g #lightDetails opacity="1">
+          <circle cx="88" cy="15" r="1.2" fill="#F59E0B" opacity="0.55" />
+          <text class="mode-label light-label" x="77" y="27.5" text-anchor="middle">Day</text>
+        </g>
+
+        <g #darkDetails opacity="0">
+          <circle cx="19" cy="14" r="1.1" fill="#E0F2FE" />
+          <circle cx="34" cy="11" r="0.85" fill="#D0D4FF" />
+          <circle cx="24" cy="34" r="0.95" fill="#53C9EE" />
+          <path d="M51 15 l0.8 1.6 l1.6 0.8 l-1.6 0.8 l-0.8 1.6 l-0.8 -1.6 l-1.6 -0.8 l1.6 -0.8 Z" fill="#E0F2FE" opacity="0.9" />
+          <text class="mode-label dark-label" x="39" y="27.5" text-anchor="middle">Night</text>
+        </g>
+
+        <g class="orb-group">
+          <rect
+            #thumbBody
+            x="9"
+            y="8"
+            width="32"
+            height="32"
+            rx="16"
+            fill="#FFFFFF"
+            [attr.stroke]="'url(#' + uid + '-orb-rim)'"
+            stroke-width="1.15"
+          />
+          <g #celestial transform="translate(25, 24)">
+            <g #sunRays stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round">
+              @for (ray of rays; track $index) {
+                <line [attr.x1]="ray.x1" [attr.y1]="ray.y1" [attr.x2]="ray.x2" [attr.y2]="ray.y2" />
+              }
+            </g>
+            <circle
+              #celDisc
+              cx="0"
+              cy="0"
+              r="6"
+              fill="#F59E0B"
+              [attr.mask]="'url(#' + uid + '-moon-mask)'"
+            />
+          </g>
+        </g>
+
+        <rect #trackCrown x="4" y="4" width="108" height="40" rx="20" [attr.fill]="'url(#' + uid + '-crown)'" pointer-events="none" />
+        <rect #trackBounce x="4" y="4" width="108" height="40" rx="20" [attr.fill]="'url(#' + uid + '-bounce)'" pointer-events="none" />
+      </g>
+
+      <rect
+        #trackCaustic
+        x="5.5"
+        y="5.5"
+        width="105"
+        height="37"
+        rx="18.5"
+        fill="none"
+        [attr.stroke]="'url(#' + uid + '-caustic)'"
+        stroke-width="1.1"
+        stroke-opacity="0.56"
+        pointer-events="none"
+      />
+
+      <rect
+        #trackBevel
+        x="4"
+        y="4"
+        width="108"
+        height="40"
+        rx="20"
+        fill="none"
+        [attr.stroke]="'url(#' + uid + '-bevel)'"
+        stroke-width="1.1"
+        pointer-events="none"
+      />
+    </g>
+  </svg>
+</button>

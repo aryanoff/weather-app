@@ -1,0 +1,26 @@
+<div class="dashboard" id="dashboard">
+  <section class="dashboard-left">
+    <app-current-weather id="forecast" />
+    <app-weather-highlights />
+    <div id="statistics">
+      @defer (on idle) {
+        <app-temperature-chart />
+      } @placeholder {
+        <div class="chart-placeholder" role="status" aria-label="Loading weather chart"></div>
+      }
+    </div>
+  </section>
+
+  <aside class="dashboard-right">
+    <app-other-cities id="locations" />
+    <app-sun-tracker />
+    <div id="air-quality">
+      @defer (on idle) {
+        <app-air-quality />
+      } @placeholder {
+        <div class="aqi-placeholder" role="status" aria-label="Loading air quality"></div>
+      }
+    </div>
+    <app-share-forecast />
+  </aside>
+</div>

@@ -1,0 +1,208 @@
+<div class="notification" (keydown.escape)="closePanel()">
+  <button
+    type="button"
+    class="notification-btn"
+    [class.has-unread]="unreadCount() > 0"
+    [class.is-ringing]="bellRing()"
+    [attr.aria-label]="unreadCount() > 0 ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'"
+    [attr.aria-expanded]="isOpen()"
+    (click)="togglePanel()"
+  >
+    <svg lucideBell class="bell-icon" aria-hidden="true"></svg>
+    @if (unreadCount() > 0) {
+      <span class="unread-badge" aria-hidden="true">{{ unreadCount() }}</span>
+    } @else if (alerts().length > 0) {
+      <span class="read-dot" aria-hidden="true"></span>
+    }
+  </button>
+
+  @if (isOpen()) {
+    <div class="notification-panel" role="dialog" aria-label="Weather notifications">
+      <div class="panel-head">
+        <h4>Notifications</h4>
+        <span class="status-chip" [class.all-read]="allRead()">
+          @if (alertsPaused()) {
+            Paused
+          } @else if (unreadCount() > 0) {
+            {{ unreadCount() }} unread
+          } @else {
+            All read
+          }
+        </span>
+      </div>
+
+      <!-- Interactive Mark-All-Read Envelope (Inbox micro-interaction) -->
+      <button
+        type="button"
+        class="envelope-card"
+        [attr.aria-pressed]="allRead()"
+        [attr.aria-label]="
+          alerts().length
+            ? allRead()
+              ? 'All weather alerts read. Activate to mark unread.'
+              : 'Mark all ' + unreadCount() + ' weather alerts as read.'
+            : 'No new weather alerts.'
+        "
+        (pointerdown)="onEnvelopePointerDown($event)"
+        (pointerup)="onEnvelopePointerUp()"
+        (pointercancel)="onEnvelopePointerUp()"
+        (pointerleave)="onEnvelopePointerUp()"
+        (click)="toggleAllRead()"
+      >
+        <svg class="envelope-svg" viewBox="0 0 272 144" aria-hidden="true">
+          <defs>
+            <linearGradient id="wn-env-back" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="env-back-top" />
+              <stop offset="100%" class="env-back-bot" />
+            </linearGradient>
+            <linearGradient id="wn-env-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="env-body-top" />
+              <stop offset="100%" class="env-body-bot" />
+            </linearGradient>
+            <linearGradient id="wn-env-pocket" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="env-pocket-top" />
+              <stop offset="100%" class="env-pocket-bot" />
+            </linearGradient>
+            <linearGradient id="wn-env-flap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="env-flap-top" />
+              <stop offset="100%" class="env-flap-bot" />
+            </linearGradient>
+          </defs>
+
+          <g [attr.transform]="pose().rootTransform">
+            <!-- Two fanned back envelopes -->
+            <g class="side-env" [attr.transform]="pose().leftTransform">
+              <rect x="-43" y="-26" width="86" height="53" rx="8" fill="url(#wn-env-back)" />
+              <path class="fold-line" d="M-41 -24L0 7L41 -24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g class="side-env" [attr.transform]="pose().rightTransform">
+              <rect x="-43" y="-26" width="86" height="53" rx="8" fill="url(#wn-env-back)" />
+              <path class="fold-line" d="M-41 -24L0 7L41 -24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Main front envelope body -->
+            <rect class="main-env-shadow" x="-48" y="-30" width="96" height="62" rx="11" fill="url(#wn-env-body)" />
+
+            <!-- Opened inner flap (behind rising letter) -->
+            @if (pose().openFlapVisible) {
+              <g [attr.transform]="'translate(0 -27) scale(1 ' + pose().openFlapScaleY + ')'">
+                <path class="inner-flap" d="M-44 0L-6 -26Q0 -31 6 -26L44 0Z" />
+              </g>
+            }
+
+            <!-- Rising weather message sheet -->
+            <g
+              class="letter-sheet"
+              [attr.transform]="'translate(0 ' + pose().letterY + ')'"
+              [attr.opacity]="pose().letterOpacity"
+            >
+              <rect class="letter-bg" x="-38" y="-30" width="76" height="44" rx="5" stroke-width="1" />
+              <rect class="letter-line" x="-27" y="-20" width="52" height="3.2" rx="1.6" />
+              <rect class="letter-line" x="-27" y="-13" width="52" height="3.2" rx="1.6" />
+              <rect class="letter-line accent" x="-27" y="-6" width="32" height="3.2" rx="1.6" />
+            </g>
+
+            <!-- Front envelope pocket -->
+            <path d="M-46 -24L0 5L46 -24V22Q46 31 37 31H-37Q-46 31 -46 22Z" fill="url(#wn-env-pocket)" />
+            <path class="pocket-hi" d="M-43 28L-8 -1Q0 -6 8 -1L43 28" fill="none" stroke-width="1.6" stroke-linecap="round" />
+
+            @if (pose().closedFlapVisible) {
+              <path class="inner-crease" d="M-44 -23L-4 5Q0 8 4 5L44 -23" fill="none" stroke-width="1.55" stroke-linecap="round" />
+              <g [attr.transform]="'translate(0 -27) scale(1 ' + pose().closedFlapScaleY + ')'">
+                <path d="M-45 0L-5 31Q0 34 5 31L45 0Q44 -3 39 -3H-39Q-45 -3 -45 0Z" fill="url(#wn-env-flap)" />
+              </g>
+            }
+
+            <!-- Floating corner status badge -->
+            <g [attr.transform]="'translate(50 -26) scale(' + pose().badgeScale + ')'">
+              <circle class="badge-ring" cx="0" cy="0" r="19" />
+              <circle cx="0" cy="0" r="16.5" [attr.fill]="pose().badgeFill" />
+              @if (pose().showCount) {
+                <text
+                  x="0"
+                  y="1.2"
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  class="badge-num"
+                  [attr.opacity]="pose().countOpacity"
+                >
+                  {{ unreadCount() }}
+                </text>
+              }
+              <path
+                d="M-7.5 0L-2 5.5L8.5 -5.5"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-dasharray="24"
+                [attr.stroke-dashoffset]="pose().checkDashOffset"
+                [attr.opacity]="pose().checkOpacity"
+              />
+            </g>
+          </g>
+        </svg>
+
+        <span class="envelope-label">
+          @if (alertsPaused()) {
+            Alerts are paused in Settings
+          } @else if (alerts().length === 0) {
+            All caught up
+          } @else if (allRead()) {
+            All read · Tap to mark unread
+          } @else {
+            Mark all read
+          }
+        </span>
+      </button>
+
+      @if (alertItems().length) {
+        <ul class="alert-list">
+          @for (item of alertItems(); track item.key) {
+            <li>
+              <button
+                type="button"
+                class="alert-row"
+                [class.is-read]="item.read"
+                [attr.aria-pressed]="item.read"
+                (click)="toggleItemRead(item)"
+              >
+                <span class="alert-icon" [class]="'tone-' + item.tone" aria-hidden="true">
+                  @switch (item.tone) {
+                    @case ('rain') { <svg lucideCloudRain></svg> }
+                    @case ('uv') { <svg lucideSun></svg> }
+                    @case ('wind') { <svg lucideWind></svg> }
+                    @case ('aqi') { <svg lucideActivity></svg> }
+                    @case ('temp') { <svg lucideThermometer></svg> }
+                  }
+                </span>
+                <span class="alert-copy">
+                  <strong>{{ item.title }}</strong>
+                  <small>{{ item.detail }}</small>
+                </span>
+                <span class="alert-state" aria-hidden="true">
+                  @if (item.read) {
+                    <svg lucideCheck></svg>
+                  } @else {
+                    <span class="unread-dot"></span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty-copy">
+          @if (alertsPaused()) {
+            Enable forecast alerts in Settings to stay updated.
+          } @else {
+            No weather advisories for this location right now.
+          }
+        </p>
+      }
+
+      <span class="sr-only" aria-live="polite">{{ liveAnnouncement() }}</span>
+    </div>
+  }
+</div>
