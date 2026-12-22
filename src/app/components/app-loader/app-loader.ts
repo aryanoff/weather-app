@@ -24,6 +24,11 @@ import { BrandLogo } from '../brand-logo/brand-logo';
   styles: `
     .splash {
       position: fixed; inset: 0; z-index: 999; display: grid; place-items: center;
+      padding:
+        calc(20px + env(safe-area-inset-top, 0px))
+        calc(20px + env(safe-area-inset-right, 0px))
+        calc(20px + env(safe-area-inset-bottom, 0px))
+        calc(20px + env(safe-area-inset-left, 0px));
       background:
         radial-gradient(ellipse 58% 46% at 50% 38%, rgba(93, 99, 255, 0.18), transparent 72%),
         radial-gradient(ellipse 40% 32% at 54% 44%, rgba(83, 201, 238, 0.14), transparent 70%),

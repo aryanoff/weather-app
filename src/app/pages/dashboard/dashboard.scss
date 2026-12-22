@@ -21,9 +21,61 @@
   }
 }
 
+.mobile-hub {
+  display: none;
+}
+
+/* On mobile/tablet, un-bury Sun & Moon and Air Quality directly under Highlights instead of behind Chart + Cities */
 @media (max-width: 1050px) {
   .dashboard {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dashboard-left,
+  .dashboard-right {
+    display: contents;
+  }
+
+  #forecast { order: 1; }
+  .mobile-hub { order: 2; }
+  #highlights { order: 3; }
+  #sun-tracker { order: 4; }
+  #air-quality { order: 5; }
+  #statistics { order: 6; }
+  #locations { order: 7; }
+  #share-card { order: 8; scroll-margin-top: calc(20px + env(safe-area-inset-top, 0px)); }
+}
+
+@media (max-width: 768px) {
+  .mobile-hub {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  .hub-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 3px 10px -4px rgba(45, 55, 130, 0.16);
+    transition: border-color 0.2s, transform 0.16s;
+    svg { width: 14px; height: 14px; color: var(--primary); }
+    &:active { transform: scale(0.95); }
+    &:hover { border-color: var(--primary); }
   }
 }
 

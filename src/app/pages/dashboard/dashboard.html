@@ -1,7 +1,32 @@
 <div class="dashboard" id="dashboard">
   <section class="dashboard-left">
     <app-current-weather id="forecast" />
-    <app-weather-highlights />
+
+    <!-- Mobile Quick Hub — surfaces Forecast, Air Quality, Cities, Stats & Share immediately on Home -->
+    <nav class="mobile-hub" aria-label="Quick access">
+      <a routerLink="/forecast" class="hub-chip">
+        <svg lucideCalendarDays aria-hidden="true"></svg>
+        <span>16-day</span>
+      </a>
+      <a routerLink="/air-quality" class="hub-chip">
+        <svg lucideWind aria-hidden="true"></svg>
+        <span>{{ aqiLabel() }}</span>
+      </a>
+      <a routerLink="/locations" class="hub-chip">
+        <svg lucideMapPin aria-hidden="true"></svg>
+        <span>{{ cityCountLabel() }}</span>
+      </a>
+      <a routerLink="/statistics" class="hub-chip">
+        <svg lucideChartColumn aria-hidden="true"></svg>
+        <span>Stats</span>
+      </a>
+      <button type="button" class="hub-chip" (click)="jumpToShare()">
+        <svg lucideSend aria-hidden="true"></svg>
+        <span>Share</span>
+      </button>
+    </nav>
+
+    <app-weather-highlights id="highlights" />
     <div id="statistics">
       @defer (on idle) {
         <app-temperature-chart />
@@ -13,7 +38,7 @@
 
   <aside class="dashboard-right">
     <app-other-cities id="locations" />
-    <app-sun-tracker />
+    <app-sun-tracker id="sun-tracker" />
     <div id="air-quality">
       @defer (on idle) {
         <app-air-quality />
@@ -21,6 +46,6 @@
         <div class="aqi-placeholder" role="status" aria-label="Loading air quality"></div>
       }
     </div>
-    <app-share-forecast />
+    <app-share-forecast id="share-card" />
   </aside>
 </div>

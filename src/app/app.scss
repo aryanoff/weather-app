@@ -2,6 +2,10 @@
   display: block;
 }
 
+.safe-top-guard {
+  display: none;
+}
+
 .app-layout {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
@@ -36,12 +40,30 @@ router-outlet {
 }
 
 @media (max-width: 768px) {
+  .safe-top-guard {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 95;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--background) 82%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
   .app-layout {
     display: block;
   }
 
   .main-content {
-    gap: 24px;
-    padding: 20px 16px calc(99px + env(safe-area-inset-bottom, 0px));
+    gap: 20px;
+    padding:
+      calc(14px + env(safe-area-inset-top, 0px))
+      calc(16px + env(safe-area-inset-right, 0px))
+      calc(108px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-left, 0px));
   }
 }

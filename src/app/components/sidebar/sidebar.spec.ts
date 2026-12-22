@@ -22,4 +22,21 @@ describe('Sidebar', () => {
     expect(el.querySelectorAll('.nav-tooltip').length).toBe(6);
     expect(fixture.componentInstance.activeIndex()).toBe(0);
   });
+
+  it('renders 5 labeled mobile tabs (4 primary + More sheet with no hamburger menu)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.mobile-tabbar a').length).toBe(4);
+    const moreBtn = el.querySelector('.more-tab') as HTMLButtonElement;
+    expect(moreBtn).toBeTruthy();
+    expect(el.querySelectorAll('.mobile-tabbar .m-label').length).toBe(5);
+
+    moreBtn.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.more-sheet')).toBeTruthy();
+    expect(el.querySelectorAll('.sheet-item').length).toBe(3);
+
+    (el.querySelector('.sheet-backdrop') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.more-sheet')).toBeNull();
+  });
 });

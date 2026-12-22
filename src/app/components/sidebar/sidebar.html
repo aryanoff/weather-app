@@ -1,4 +1,4 @@
-<aside class="sidebar">
+<aside class="sidebar" (keydown.escape)="closeMore()">
   <a routerLink="/" class="logo" aria-label="Weather Now dashboard">
     <span class="logo-emblem">
       <app-brand-logo [size]="48" />
@@ -6,6 +6,7 @@
     <span class="logo-text">Weather Now</span>
   </a>
 
+  <!-- Desktop Vertical Rail (6 routes) -->
   <nav
     class="navigation"
     aria-label="Main navigation"
@@ -46,4 +47,99 @@
       </a>
     }
   </nav>
+
+  <!-- Mobile Native 5-Tab Bottom Bar (4 primary labeled tabs + More sheet) -->
+  <nav
+    class="mobile-tabbar"
+    aria-label="Mobile navigation"
+    [style.--m-idx]="mobileActiveIndex() >= 0 ? mobileActiveIndex() : 0"
+  >
+    @if (mobileActiveIndex() >= 0) {
+      <span class="mobile-pill" aria-hidden="true"></span>
+    }
+
+    @for (item of mobilePrimaryItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        ariaCurrentWhenActive="page"
+        (click)="closeMore()"
+      >
+        <span class="m-icon" aria-hidden="true">
+          @switch (item.icon) {
+            @case ('dashboard') { <svg lucideLayoutDashboard></svg> }
+            @case ('forecast') { <svg lucideCalendarDays></svg> }
+            @case ('locations') { <svg lucideMapPin></svg> }
+            @case ('air') { <svg lucideWind></svg> }
+          }
+        </span>
+        <span class="m-label">{{ item.shortLabel }}</span>
+      </a>
+    }
+
+    <button
+      type="button"
+      class="more-tab"
+      [class.active]="moreOpen() || isMoreRouteActive()"
+      [attr.aria-expanded]="moreOpen()"
+      aria-controls="mobile-more-sheet"
+      aria-label="More options"
+      (click)="toggleMore()"
+    >
+      <span class="m-icon" aria-hidden="true">
+        @if (moreOpen()) {
+          <svg lucideX></svg>
+        } @else {
+          <svg lucideMoreHorizontal></svg>
+        }
+      </span>
+      <span class="m-label">More</span>
+    </button>
+  </nav>
+
+  @if (moreOpen()) {
+    <div class="sheet-backdrop" (click)="closeMore()" aria-hidden="true"></div>
+    <div id="mobile-more-sheet" class="more-sheet" role="dialog" aria-label="More pages">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <span>More</span>
+        <button type="button" class="sheet-close" aria-label="Close menu" (click)="closeMore()">
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      </div>
+      @for (item of mobileMoreItems; track item.path) {
+        <a
+          class="sheet-item"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          (click)="closeMore()"
+        >
+          <span class="sheet-icon" aria-hidden="true">
+            @switch (item.icon) {
+              @case ('statistics') { <svg lucideChartColumn></svg> }
+              @case ('settings') { <svg lucideSettings></svg> }
+            }
+          </span>
+          <span class="sheet-copy">
+            <strong>{{ item.label }}</strong>
+            <small>{{ item.hint }}</small>
+          </span>
+        </a>
+      }
+      <a
+        class="sheet-item external"
+        href="https://aryannoff.vercel.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        (click)="closeMore()"
+      >
+        <span class="sheet-icon" aria-hidden="true"><svg lucideArrowUpRight></svg></span>
+        <span class="sheet-copy">
+          <strong>Visit Developer</strong>
+          <small>Portfolio · Aryan Singh Rajpoot</small>
+        </span>
+      </a>
+    </div>
+  }
 </aside>
