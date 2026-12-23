@@ -6,6 +6,6 @@ import { AirQuality } from '../../components/air-quality/air-quality';
   template:
     '<h1>Air Quality</h1><p>Air quality readings for your selected location, estimated from atmospheric models.</p><app-air-quality/>',
   styles:
-    ':host{display:grid;gap:18px;max-width:700px}h1{font-size:28px}p{font-size:13px;color:var(--text-secondary)}',
+    ':host{display:grid;gap:18px;max-width:700px;width:100%;min-width:0}h1{font-size:28px}p{font-size:13px;color:var(--text-secondary)}',
 })
 export class AirQualityPage {}

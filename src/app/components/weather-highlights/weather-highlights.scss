@@ -171,3 +171,10 @@ dd {
   .section-heading span { display: none; }
   dl { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 350px) {
+  .highlight-card { padding: 12px; gap: 8px; }
+  .card-top { gap: 8px; }
+  .icon { width: 30px; height: 30px; border-radius: 10px; svg { width: 17px; height: 17px; } }
+  h3 { font-size: 12px; }
+}

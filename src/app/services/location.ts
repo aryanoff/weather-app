@@ -8,15 +8,26 @@ import { GeocodingResponse, WeatherLocation } from '../models/weather.models';
 import { Storage } from './storage';
 
 const LOCATION_KEY = 'weather-location';
+const REVERSE_GEOCODE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+
+interface ReverseGeocodeResponse {
+  city?: string;
+  locality?: string;
+  principalSubdivision?: string;
+  countryName?: string;
+  countryCode?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class Location {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(Storage);
   private readonly document = inject(DOCUMENT);
+  private autoDetectStarted = false;
 
   private readonly location = signal(this.restoreLocation());
   readonly selectedLocation = this.location.asReadonly();
+  readonly isAutoLocating = signal(false);
   readonly locationPermission = signal<
     'prompt' | 'granted' | 'approximate' | 'denied' | 'disabled' | 'unsupported'
   >('prompt');
@@ -69,6 +80,34 @@ export class Location {
     );
   }
 
+  async autoDetectOnLaunch(): Promise<void> {
+    if (this.autoDetectStarted) return;
+    this.autoDetectStarted = true;
+
+    const navigator = this.document.defaultView?.navigator;
+    if (!navigator || navigator.onLine === false) return;
+
+    const initialLocation = this.selectedLocation();
+    this.isAutoLocating.set(true);
+
+    try {
+      let detected: WeatherLocation | null = null;
+      if (Capacitor.isNativePlatform()) {
+        detected = await this.autoDetectNative();
+      } else {
+        detected = await this.autoDetectWeb(navigator);
+      }
+
+      if (detected && this.selectedLocation() === initialLocation) {
+        this.selectLocation(detected, false);
+      }
+    } catch {
+      // Keep the restored/default city silently when startup detection fails.
+    } finally {
+      this.isAutoLocating.set(false);
+    }
+  }
+
   async useCurrentLocation(): Promise<WeatherLocation> {
     const navigator = this.document.defaultView?.navigator;
 
@@ -85,18 +124,52 @@ export class Location {
       throw new Error('Location is unavailable in this browser.');
     }
 
+    const coords = await this.getWebPosition(navigator, true);
+    return this.resolveCityName(coords.latitude, coords.longitude);
+  }
+
+  private async autoDetectWeb(navigator: Navigator): Promise<WeatherLocation | null> {
+    if (!navigator.geolocation) {
+      this.locationPermission.set('unsupported');
+      return null;
+    }
+
+    if (navigator.permissions?.query) {
+      try {
+        const perm = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
+        if (perm.state === 'denied') {
+          this.locationPermission.set('denied');
+          return null;
+        }
+      } catch {
+        // Proceed with getCurrentPosition on browsers that reject permissions.query.
+      }
+    }
+
+    try {
+      const coords = await this.getWebPosition(navigator, false);
+      return await this.resolveCityName(coords.latitude, coords.longitude);
+    } catch {
+      return null;
+    }
+  }
+
+  private getWebPosition(
+    navigator: Navigator,
+    surfaceError: boolean,
+  ): Promise<GeolocationCoordinates> {
     return new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           this.locationPermission.set('granted');
-          resolve({
-            name: 'Current Location',
-            latitude: coords.latitude,
-            longitude: coords.longitude,
-          });
+          resolve(coords);
         },
         (error) => {
           if (error.code === 1) this.locationPermission.set('denied');
+          if (!surfaceError) {
+            reject(error);
+            return;
+          }
           const messages: Record<number, string> = {
             1: 'Location permission was denied. Search for a city instead.',
             2: 'Your current location could not be determined.',
@@ -108,6 +181,49 @@ export class Location {
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
       );
     });
+  }
+
+  private async autoDetectNative(): Promise<WeatherLocation | null> {
+    const { Geolocation } = await import('@capacitor/geolocation');
+    try {
+      let status = await Geolocation.checkPermissions();
+      const alreadyDenied =
+        status.location === 'denied' && status.coarseLocation === 'denied';
+      if (alreadyDenied) {
+        this.locationPermission.set('denied');
+        return null;
+      }
+
+      if (status.location !== 'granted' && status.coarseLocation !== 'granted') {
+        status = await Geolocation.requestPermissions({
+          permissions: ['location', 'coarseLocation'],
+        });
+      }
+
+      const hasPrecise = status.location === 'granted';
+      const hasApprox = status.coarseLocation === 'granted';
+      if (!hasPrecise && !hasApprox) {
+        this.locationPermission.set('denied');
+        return null;
+      }
+
+      this.locationPermission.set(hasPrecise ? 'granted' : 'approximate');
+      const position = await Geolocation.getCurrentPosition({
+        enableHighAccuracy: hasPrecise,
+        timeout: 12000,
+        maximumAge: 60000,
+      });
+
+      return await this.resolveCityName(position.coords.latitude, position.coords.longitude);
+    } catch (error: unknown) {
+      const lower = (error instanceof Error ? error.message : String(error ?? '')).toLowerCase();
+      if (lower.includes('disabled') || lower.includes('location services')) {
+        this.locationPermission.set('disabled');
+      } else if (lower.includes('denied')) {
+        this.locationPermission.set('denied');
+      }
+      return null;
+    }
   }
 
   private async useNativeLocation(): Promise<WeatherLocation> {
@@ -136,11 +252,7 @@ export class Location {
         maximumAge: 60000,
       });
 
-      return {
-        name: 'Current Location',
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-      };
+      return await this.resolveCityName(position.coords.latitude, position.coords.longitude);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error ?? '');
       const lower = msg.toLowerCase();
@@ -158,6 +270,39 @@ export class Location {
         throw new Error('Location request timed out. Move near a window or search for a city.');
       }
       throw new Error(msg || 'Current location is unavailable. Please try again.');
+    }
+  }
+
+  private async resolveCityName(latitude: number, longitude: number): Promise<WeatherLocation> {
+    const fallback: WeatherLocation = { name: 'Current Location', latitude, longitude };
+    const fetchFn = this.document.defaultView?.fetch;
+    if (typeof fetchFn !== 'function') return fallback;
+
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+
+    try {
+      const url = `${REVERSE_GEOCODE_URL}?latitude=${encodeURIComponent(latitude.toFixed(4))}&longitude=${encodeURIComponent(longitude.toFixed(4))}&localityLanguage=en`;
+      const response = await fetchFn(url, { signal: controller?.signal });
+      if (!response.ok) return fallback;
+
+      const data = (await response.json()) as ReverseGeocodeResponse;
+      const city = data.city?.trim() || data.locality?.trim() || data.principalSubdivision?.trim();
+      if (!city) return fallback;
+
+      return {
+        name: city,
+        latitude,
+        longitude,
+        admin1: data.principalSubdivision?.trim() || undefined,
+        country: data.countryName?.trim() || undefined,
+        countryCode: data.countryCode?.trim() || undefined,
+      };
+    } catch {
+      return fallback;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 

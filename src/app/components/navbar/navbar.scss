@@ -137,9 +137,24 @@
   .navbar {
     flex-wrap: wrap;
     justify-content: space-between;
+    gap: 10px;
   }
   .location {
+    flex: 1 1 0%;
+    min-width: 0;
     font-size: 13px;
+  }
+  .location > span:first-of-type {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .actions {
+    flex-shrink: 0;
+    gap: 8px;
   }
   .search-slot {
     order: 3;
@@ -150,21 +165,32 @@
     height: 42px;
   }
 }
-@media (max-width: 375px) {
+@media (max-width: 420px) {
   .navbar {
-    gap: 9px;
+    gap: 8px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .dev-link {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  .navbar {
+    gap: 6px;
   }
   .location {
     gap: 4px;
-  }
-  .location > span:first-of-type {
-    max-width: 65px;
-  }
-  .actions {
-    gap: 7px;
+    font-size: 12.5px;
   }
   .locate-btn {
     width: 24px;
     height: 24px;
+  }
+  .dev-link {
+    width: 38px;
+    height: 38px;
   }
 }

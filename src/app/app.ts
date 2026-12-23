@@ -1,10 +1,19 @@
-import { Component, DestroyRef, DOCUMENT, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  afterNextRender,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { LucideDownload } from '@lucide/angular';
 import { AppLoader } from './components/app-loader/app-loader';
 import { Navbar } from './components/navbar/navbar';
 import { Sidebar } from './components/sidebar/sidebar';
+import { Location } from './services/location';
 import { NativeNotifications } from './services/native-notifications';
 import { Weather } from './services/weather';
 
@@ -16,6 +25,7 @@ import { Weather } from './services/weather';
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly locations = inject(Location);
   private readonly weather = inject(Weather);
   // Initializes Android notification channels & tap listeners without prompting on launch.
   private readonly _nativeNotifs = inject(NativeNotifications);
@@ -57,5 +67,6 @@ export class App {
         !this.weather.animations() || this.weather.reducedMotion(),
       ),
     );
+    afterNextRender(() => void this.locations.autoDetectOnLaunch());
   }
 }

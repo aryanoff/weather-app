@@ -23,10 +23,13 @@
   box-shadow: var(--shadow);
   display: grid;
   gap: 12px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .share-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -129,6 +132,12 @@
   background: var(--background);
   border: 1px solid var(--border);
   transition: transform .18s, border-color .18s, color .18s;
-  svg { width: 13.5px; height: 13.5px; color: var(--primary); }
+  svg { width: 13.5px; height: 13.5px; color: var(--primary); flex-shrink: 0; }
   &:hover { transform: translateY(-1px); border-color: var(--primary); color: var(--primary); }
+}
+
+@media (max-width: 360px) {
+  .share-card { padding: 15px; border-radius: 20px; }
+  .quick-channels { gap: 6px; }
+  .channel-btn { font-size: 11px; padding: 0 4px; white-space: nowrap; gap: 4px; }
 }

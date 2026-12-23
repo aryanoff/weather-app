@@ -1,5 +1,7 @@
 :host {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   margin-bottom: 20px;
   --pg-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(235, 238, 255, 0.92));
   --pg-bd: rgba(93, 99, 255, 0.2);
@@ -26,6 +28,8 @@
   display: grid;
   justify-items: center;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
   padding-top: 30px;
 }
 
@@ -35,6 +39,7 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
+  min-width: 0;
   padding: 6px 8px;
   border-radius: 999px;
   background: var(--pg-bg);
@@ -129,9 +134,45 @@
 }
 
 @media (max-width: 520px) {
-  .pill-bar { gap: 3px; padding: 5px 6px; }
-  .nav-arrow { width: 28px; height: 28px; svg { width: 15px; height: 15px; } }
-  .day-btn { width: 40px; height: 42px; small { font-size: 9px; } strong { font-size: 13px; } }
+  .pill-bar {
+    display: flex;
+    width: 100%;
+    gap: 2px;
+    padding: 5px;
+  }
+  .nav-arrow {
+    width: 28px;
+    height: 28px;
+    svg { width: 15px; height: 15px; }
+  }
+  .items-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .day-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 42px;
+    padding: 0 1px;
+    small { font-size: 9px; }
+    strong { font-size: 13px; }
+  }
   .mercury-lens { height: 42px; width: 40px; }
   .bud-tip { font-size: 10px; padding: 4px 9px; top: -34px; }
+  .meta-line { font-size: 11px; text-align: center; }
+}
+
+@media (max-width: 350px) {
+  .pill-bar { gap: 1px; padding: 4px; }
+  .nav-arrow { width: 24px; height: 24px; svg { width: 14px; height: 14px; } }
+  .items-wrap { gap: 1px; }
+  .day-btn {
+    height: 38px;
+    small { font-size: 8.5px; }
+    strong { font-size: 12px; }
+  }
+  .mercury-lens { height: 38px; }
 }

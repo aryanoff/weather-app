@@ -70,6 +70,24 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @media (max-width:1180px) { .hero-grid, .hero-skeleton { grid-template-columns: minmax(0,1fr); } }
-@media (max-width:640px) { .weather-hero { padding: 18px 16px 14px; border-radius: 22px; } .forecast-strip { grid-template-columns: minmax(0,1fr); } .forecast-days { grid-template-columns: repeat(3,minmax(126px,1fr)); overflow-x: auto; padding-bottom: 4px; } .stats-cta { flex-direction: row; align-items: center; padding: 12px 14px; } }
+@media (max-width:640px) {
+  .weather-hero { padding: 18px 16px 14px; border-radius: 22px; }
+  .forecast-strip { grid-template-columns: minmax(0,1fr); }
+  .forecast-days {
+    grid-template-columns: repeat(3,minmax(126px,1fr));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    &::-webkit-scrollbar { display: none; }
+    > * { scroll-snap-align: start; }
+  }
+  .stats-cta { flex-direction: row; align-items: center; padding: 12px 14px; }
+}
+@media (max-width:360px) {
+  .weather-hero { padding: 15px 13px 12px; border-radius: 20px; }
+  .forecast-days { grid-template-columns: repeat(3,minmax(112px,1fr)); gap: 8px; }
+  .hero-icon { width: 62px; height: 56px; }
+}
 :host-context(body.native-platform) .weather-hero { backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); }
 @media (prefers-reduced-motion:reduce) { .weather-hero { transform: none !important; transition: none; } }

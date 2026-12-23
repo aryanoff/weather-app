@@ -70,6 +70,7 @@ export class DatePagination implements AfterViewInit {
   private rafId = 0;
   private lastNow = 0;
   private hideTipTimer: ReturnType<typeof setTimeout> | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   private initialized = false;
 
   readonly windowStart = signal(0);
@@ -132,12 +133,19 @@ export class DatePagination implements AfterViewInit {
     this.destroyRef.onDestroy(() => {
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.hideTipTimer) clearTimeout(this.hideTipTimer);
+      this.resizeObserver?.disconnect();
     });
   }
 
   ngAfterViewInit(): void {
     this.initialized = true;
     this.moveLensToActive(false, true);
+
+    const wrap = this.itemsWrapRef()?.nativeElement;
+    if (wrap && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.moveLensToActive(false, true));
+      this.resizeObserver.observe(wrap);
+    }
   }
 
   pick(index: number): void {
@@ -249,8 +257,14 @@ export class DatePagination implements AfterViewInit {
     if (tip) {
       const tipP = Math.max(0, Math.min(1, this.tipSpr.v));
       const yOffset = (1 - tipP) * 14;
+      const wrapW = wrap.clientWidth;
+      const halfTip = tip.offsetWidth / 2;
+      const clampedX =
+        wrapW > 0 && halfTip > 0 && wrapW > halfTip * 2
+          ? Math.max(halfTip, Math.min(wrapW - halfTip, xLead))
+          : xLead;
       tip.style.opacity = tipP.toFixed(3);
-      tip.style.transform = `translate(${xLead.toFixed(1)}px, ${yOffset.toFixed(1)}px) translateX(-50%) scale(${(0.86 + tipP * 0.14).toFixed(3)})`;
+      tip.style.transform = `translate(${clampedX.toFixed(1)}px, ${yOffset.toFixed(1)}px) translateX(-50%) scale(${(0.86 + tipP * 0.14).toFixed(3)})`;
     }
   }
 }

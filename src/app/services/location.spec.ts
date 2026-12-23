@@ -48,4 +48,67 @@ describe('Location', () => {
     expect(service.selectedLocation().name).toBe('Current Location');
     expect(localStorage.getItem('weather-location')).toBe(saved);
   });
+
+  it('auto-detects device location on launch with reverse geocoding without overwriting saved city', async () => {
+    const savedBefore = localStorage.getItem('weather-location');
+    const origGeo = navigator.geolocation;
+    const origFetch = globalThis.fetch;
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (ok: PositionCallback) =>
+          ok({
+            coords: { latitude: 26.8467, longitude: 80.9462 } as GeolocationCoordinates,
+            timestamp: Date.now(),
+          } as GeolocationPosition),
+      },
+    });
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          city: 'Lucknow',
+          principalSubdivision: 'Uttar Pradesh',
+          countryName: 'India',
+          countryCode: 'IN',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )) as typeof fetch;
+
+    try {
+      await service.autoDetectOnLaunch();
+      expect(service.selectedLocation().name).toBe('Lucknow');
+      expect(service.selectedLocation().country).toBe('India');
+      expect(service.locationPermission()).toBe('granted');
+      expect(localStorage.getItem('weather-location')).toBe(savedBefore);
+    } finally {
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: origGeo });
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('stays silent on launch when geolocation permission is denied', async () => {
+    const origGeo = navigator.geolocation;
+    const origPerms = navigator.permissions;
+    const getPos = vi.fn();
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition: getPos },
+    });
+    Object.defineProperty(navigator, 'permissions', {
+      configurable: true,
+      value: { query: async () => ({ state: 'denied' }) },
+    });
+
+    try {
+      await service.autoDetectOnLaunch();
+      expect(getPos).not.toHaveBeenCalled();
+      expect(service.locationPermission()).toBe('denied');
+      expect(service.selectedLocation().name).toBe(DEFAULT_LOCATION.name);
+    } finally {
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: origGeo });
+      Object.defineProperty(navigator, 'permissions', { configurable: true, value: origPerms });
+    }
+  });
 });

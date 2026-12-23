@@ -138,3 +138,9 @@ header span {
 :host-context(body.dark-theme) .moon {
   border-top-color: var(--border);
 }
+
+@media (max-width: 360px) {
+  .sun-card { padding: 16px; border-radius: 22px; }
+  .tomorrow { padding: 11px 10px; gap: 4px; strong, b { font-size: 10.5px; } }
+  .clock strong { font-size: 21px; }
+}

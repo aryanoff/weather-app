@@ -147,3 +147,9 @@ dd {
   color: #fff;
   box-shadow: 0 6px 16px rgba(93, 99, 255, 0.3);
 }
+
+@media (max-width: 360px) {
+  .air-card { padding: 15px; border-radius: 22px; }
+  .pollutant-grid { gap: 6px; div { padding: 8px 9px; } }
+  dd { font-size: 13.5px; }
+}

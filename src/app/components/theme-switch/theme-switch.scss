@@ -73,3 +73,10 @@
     height: 43px;
   }
 }
+
+@media (max-width: 360px) {
+  .theme-switch-btn {
+    width: 92px;
+    height: 38px;
+  }
+}

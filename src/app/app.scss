@@ -10,6 +10,8 @@
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
   min-height: 100vh;
+  width: 100%;
+  min-width: 0;
 }
 
 .main-content {
@@ -17,6 +19,7 @@
   flex-direction: column;
   gap: 32px;
   min-width: 0;
+  width: 100%;
   padding: 32px clamp(24px, 3vw, 48px);
 }
 router-outlet {
@@ -103,5 +106,21 @@ router-outlet {
       calc(16px + env(safe-area-inset-right, 0px))
       calc(108px + env(safe-area-inset-bottom, 0px))
       calc(16px + env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 360px) {
+  .main-content {
+    gap: 16px;
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(96px + env(safe-area-inset-bottom, 0px))
+      calc(12px + env(safe-area-inset-left, 0px));
+  }
+  .apk-pill {
+    max-width: 100%;
+    font-size: 11px;
+    padding: 6px 12px;
   }
 }

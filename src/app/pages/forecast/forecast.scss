@@ -1,5 +1,7 @@
 :host {
   display: block;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .page-head {
@@ -122,4 +124,11 @@ dd { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
   .forecast-details { padding: 16px; border-radius: 20px; }
   .range-row { grid-template-columns: 76px 36px minmax(0, 1fr) 36px; gap: 6px; padding: 10px 6px; font-size: 11px; }
   .forecast-details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 360px) {
+  .range-row { grid-template-columns: 64px 34px minmax(0, 1fr) 34px; gap: 4px; font-size: 10.5px; }
+  .forecast-details { padding: 14px; }
+  .forecast-details dl div { padding: 11px; }
+  dd { font-size: 13.5px; }
 }
